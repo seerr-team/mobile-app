@@ -6,6 +6,8 @@
 
 **Seerr** is a free and open source software application for managing requests for your media library. It integrates with the media server of your choice: [Jellyfin](https://jellyfin.org), [Plex](https://plex.tv), and [Emby](https://emby.media/). In addition, it integrates with your existing services, such as **[Sonarr](https://sonarr.tv/)**, **[Radarr](https://radarr.video/)**.
 
+This project contains the source code of the Seerr mobile app. This app is built using React Native and Expo, and is mostly a port of the original Seerr web app to create a more user-friendly experience on mobile and TV devices.
+
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=dev.seerr.mobileapp">
     <img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play" height="80">
@@ -17,18 +19,6 @@
     <img src="https://i.postimg.cc/kXfbyWjL/get-it-on-github.png" alt="Get it on GitHub" height="80">
   </a>
 </p>
-
-This project contains the source code of the Seerr mobile app. This app is built using React Native and Expo, and is mostly a port of the original Seerr web app to create a more user-friendly experience on mobile and TV devices.
-
-> ⚠️ **Early Development Notice**
->
-> This app is still in early development and may contain bugs or missing features.
->
-> Feel free to report any issues you may encounter!
-
-The app is not yet available on the app stores, but you can run it on your devices by installing the builds available in the [Releases](https://github.com/seerr-team/mobile-app/releases).
-
-The process of publishing on the app stores is currently being worked on, and it will be available in the near future.
 
 ## Current Features
 
