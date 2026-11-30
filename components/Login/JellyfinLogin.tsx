@@ -192,7 +192,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
 
               <Button
                 buttonType="primary"
-                disabled={isSubmitting || !isValid}
+                disabled={isSubmitting || !values.username || !values.password}
                 className="mt-2 flex w-full flex-row items-center justify-center gap-2"
                 onClick={() => handleSubmit()}
               >

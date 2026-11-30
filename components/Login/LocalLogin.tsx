@@ -171,7 +171,7 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
 
             <Button
               buttonType="primary"
-              disabled={isSubmitting || !isValid}
+              disabled={isSubmitting || !values.email || !values.password}
               className="mt-2 flex w-full flex-row items-center justify-center gap-2"
               onClick={handleSubmit}
             >
