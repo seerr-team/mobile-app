@@ -49,6 +49,7 @@ import {
   DisclosureButton,
   DisclosurePanel,
 } from '@app/components/Common/Disclosure';
+import Flag from '@app/components/Common/Flag';
 import ThemedText from '@app/components/Common/ThemedText';
 import {
   useTopBarFadingEdge,
@@ -65,7 +66,7 @@ import { MediaServerType } from '@server/constants/server';
 import type { Crew } from '@server/models/common';
 import type { TvDetails as TvDetailsType } from '@server/models/Tv';
 import axios from 'axios';
-import getUnicodeFlagIcon from 'country-flag-icons/unicode';
+import { countries } from 'country-flag-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useLocalSearchParams } from 'expo-router';
@@ -1243,17 +1244,14 @@ const TvDetails = () => {
                   {data.productionCountries.map((c) => {
                     return (
                       <View
-                        className="flex flex-row items-end justify-end text-gray-400"
+                        className="flex flex-row items-center justify-end text-gray-400"
                         key={`prodcountry-${c.iso_3166_1}`}
                       >
-                        {/* {countries.includes(c.iso_3166_1) && (
-                          <ThemedText
+                        {countries.includes(c.iso_3166_1) && (
+                          <Flag
                             className={`mr-1.5 text-xs leading-5 flag:${c.iso_3166_1}`}
                           />
-                        )} */}
-                        <ThemedText className={`mr-1.5 text-xs leading-5`}>
-                          {getUnicodeFlagIcon(c.iso_3166_1)}
-                        </ThemedText>
+                        )}
                         <ThemedText className="text-right text-sm font-normal text-gray-400">
                           {/* {intl.formatDisplayName(c.iso_3166_1, {
                             type: 'region',

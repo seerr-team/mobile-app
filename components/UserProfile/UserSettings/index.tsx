@@ -3,7 +3,10 @@ import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import type { SettingsRoute } from '@app/components/Common/SettingsTabs';
 import SettingsTabs from '@app/components/Common/SettingsTabs';
 import ErrorPage from '@app/components/ErrorPage';
-import { BOTTOM_NAVIGATION_HEIGHT } from '@app/components/Layout/BottomNavigation';
+import {
+  BOTTOM_NAVIGATION_HEIGHT,
+  getBottomNavigationInset,
+} from '@app/components/Layout/BottomNavigation';
 import ProfileHeader from '@app/components/UserProfile/ProfileHeader';
 import {
   useTopBarFadingEdge,
@@ -103,7 +106,9 @@ const UserSettings = () => {
     <KeyboardAwareScrollView
       contentContainerStyle={{ paddingTop: topBarHeight }}
       fadingEdgeLength={topBarFadingEdge}
-      extraKeyboardSpace={-(BOTTOM_NAVIGATION_HEIGHT + insets.bottom)}
+      extraKeyboardSpace={
+        -(BOTTOM_NAVIGATION_HEIGHT + getBottomNavigationInset(insets.bottom))
+      }
     >
       <ProfileHeader user={user} isSettingsPage />
       <View className="mt-6 px-4">

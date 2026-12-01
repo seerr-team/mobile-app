@@ -23,9 +23,11 @@ import 'array.prototype.tosorted/auto';
 import axios from 'axios';
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { useFonts } from 'expo-font';
-import { router, SplashScreen, Stack, usePathname } from 'expo-router';
+import { Image } from 'expo-image';
+import { Link, router, SplashScreen, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'intl-pluralrules';
+import { cssInterop } from 'nativewind';
 import { useEffect, useRef, useState } from 'react';
 import { IntlProvider } from 'react-intl';
 import {
@@ -41,6 +43,7 @@ import {
 } from 'react-native-keyboard-controller';
 import { configureReanimatedLogger } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg from 'react-native-svg';
 import { Provider, useDispatch } from 'react-redux';
 import RelativeTimeFormat from 'relative-time-format';
 import en from 'relative-time-format/locale/en';
@@ -49,6 +52,15 @@ import { mutate, SWRConfig } from 'swr';
 type MessagesType = Record<string, string>;
 
 axios.defaults.withCredentials = true;
+
+cssInterop(Link, { className: 'style' });
+cssInterop(Image, { className: 'style' });
+cssInterop(Svg, {
+  className: {
+    target: 'style',
+    nativeStyleToProp: { width: true, height: true },
+  },
+});
 
 export const loadLocaleData = async (locale: string): Promise<MessagesType> => {
   const locales: Record<string, MessagesType> = {

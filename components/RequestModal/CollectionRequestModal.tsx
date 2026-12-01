@@ -2,6 +2,7 @@ import Alert from '@app/components/Common/Alert';
 import Badge from '@app/components/Common/Badge';
 import CachedImage from '@app/components/Common/CachedImage';
 import Modal from '@app/components/Common/Modal';
+import Switch from '@app/components/Common/Switch';
 import ThemedText from '@app/components/Common/ThemedText';
 import type { RequestOverrides } from '@app/components/RequestModal/AdvancedRequester';
 import AdvancedRequester from '@app/components/RequestModal/AdvancedRequester';
@@ -19,7 +20,7 @@ import type { Collection } from '@server/models/Collection';
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import useSWR from 'swr';
 
 const messages = getSeerrMessages('components.RequestModal');
@@ -317,7 +318,7 @@ const CollectionRequestModal = ({
             <View className="overflow-hidden border border-gray-700 backdrop-blur sm:rounded-lg">
               <View className="min-w-full">
                 <View className="flex flex-row">
-                  <View className={`w-16 bg-gray-700/80 py-3`}>
+                  <View className={`w-16 items-center bg-gray-700/80 py-3`}>
                     <Switch
                       value={isAllParts()}
                       onValueChange={() => toggleAllParts()}
@@ -358,7 +359,7 @@ const CollectionRequestModal = ({
 
                       return (
                         <View key={`part-${part.id}`} className="flex flex-row">
-                          <View className="flex w-16 justify-center py-3">
+                          <View className="flex w-16 items-center justify-center py-3">
                             <Switch
                               value={
                                 (!!partMedia &&

@@ -2,6 +2,7 @@
 import CachedImage from '@app/components/Common/CachedImage';
 import { Listbox } from '@app/components/Common/Listbox';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
+import Switch from '@app/components/Common/Switch';
 import ThemedText from '@app/components/Common/ThemedText';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useToasts from '@app/hooks/useToasts';
@@ -22,7 +23,7 @@ import axios, { isAxiosError } from 'axios';
 import { isEqual } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import {
   type IMultiSelectRef,
   MultiSelect,

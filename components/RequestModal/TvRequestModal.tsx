@@ -1,6 +1,7 @@
 import Alert from '@app/components/Common/Alert';
 import Badge from '@app/components/Common/Badge';
 import Modal from '@app/components/Common/Modal';
+import Switch from '@app/components/Common/Switch';
 import ThemedText from '@app/components/Common/ThemedText';
 import type { RequestOverrides } from '@app/components/RequestModal/AdvancedRequester';
 import AdvancedRequester from '@app/components/RequestModal/AdvancedRequester';
@@ -22,7 +23,7 @@ import type { TvDetails } from '@server/models/Tv';
 import axios from 'axios';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import useSWR, { mutate } from 'swr';
 
 const messages = getSeerrMessages('components.RequestModal');
@@ -500,7 +501,7 @@ const TvRequestModal = ({
               <View className="min-w-full">
                 <View className="flex flex-row">
                   <View
-                    className={`w-16 bg-gray-700/80 py-3 ${
+                    className={`w-16 items-center bg-gray-700/80 py-3.5 ${
                       !settings.currentSettings.partialRequestsEnabled &&
                       'hidden'
                     }`}
@@ -554,7 +555,7 @@ const TvRequestModal = ({
                           className="flex flex-row"
                         >
                           <View
-                            className={`w-16 py-3 ${
+                            className={`w-16 items-center py-3 ${
                               !settings.currentSettings
                                 .partialRequestsEnabled && 'hidden'
                             }`}

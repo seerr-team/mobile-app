@@ -57,7 +57,7 @@ const UserDropdown = ({ blurTarget }: UserDropdownProps) => {
         >
           <CachedImage
             type="avatar"
-            style={{ width: 36, height: 36 }}
+            style={{ width: 40, height: 40 }}
             src={user ? user.avatar : ''}
             contentFit="cover"
             placeholder={null}

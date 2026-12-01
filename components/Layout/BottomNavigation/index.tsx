@@ -7,10 +7,16 @@ import {
 } from '@nandorojo/heroicons/24/solid';
 import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TVFocusGuideView, View } from 'react-native';
+import { Platform, Pressable, TVFocusGuideView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const BOTTOM_NAVIGATION_HEIGHT = 56;
+const IOS_BOTTOM_INSET_OVERLAP = 30;
+
+export const getBottomNavigationInset = (bottomInset: number) =>
+  Platform.OS === 'ios'
+    ? Math.max(bottomInset - IOS_BOTTOM_INSET_OVERLAP, 0)
+    : bottomInset;
 
 const tintColor = '#6366f1';
 const inactiveColor = '#9ca3af';
@@ -52,6 +58,7 @@ const navigationItems: NavigationItem[] = [
 export default function BottomNavigation() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const bottomInset = getBottomNavigationInset(insets.bottom);
   const [isFocused, setIsFocused] = useState<null | string>(null);
 
   return (
@@ -59,8 +66,8 @@ export default function BottomNavigation() {
       <View
         className="flex-row border-t border-gray-600 bg-gray-800"
         style={{
-          paddingBottom: insets.bottom,
-          height: BOTTOM_NAVIGATION_HEIGHT + insets.bottom,
+          paddingBottom: bottomInset,
+          height: BOTTOM_NAVIGATION_HEIGHT + bottomInset,
         }}
       >
         {navigationItems.map((item) => {

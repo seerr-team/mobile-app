@@ -42,6 +42,7 @@ import {
 import {} from '@nandorojo/heroicons/24/solid';
 import { type RatingResponse } from '@server/api/ratings';
 // import { IssueStatus } from '@server/constants/issue';
+import Flag from '@app/components/Common/Flag';
 import ThemedText from '@app/components/Common/ThemedText';
 import {
   useTopBarFadingEdge,
@@ -55,7 +56,7 @@ import { MediaStatus, MediaType } from '@server/constants/media';
 import { MediaServerType } from '@server/constants/server';
 import type { MovieDetails as MovieDetailsType } from '@server/models/Movie';
 import axios from 'axios';
-import getUnicodeFlagIcon from 'country-flag-icons/unicode';
+import { countries } from 'country-flag-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, useLocalSearchParams } from 'expo-router';
@@ -1023,17 +1024,14 @@ const MovieDetails = () => {
                   {data.productionCountries.map((c) => {
                     return (
                       <View
-                        className="flex flex-row items-end justify-end text-gray-400"
+                        className="flex flex-row items-center justify-end text-gray-400"
                         key={`prodcountry-${c.iso_3166_1}`}
                       >
-                        {/* {countries.includes(c.iso_3166_1) && (
-                          <ThemedText
+                        {countries.includes(c.iso_3166_1) && (
+                          <Flag
                             className={`mr-1.5 text-xs leading-5 flag:${c.iso_3166_1}`}
                           />
-                        )} */}
-                        <ThemedText className={`mr-1.5 text-xs leading-5`}>
-                          {getUnicodeFlagIcon(c.iso_3166_1)}
-                        </ThemedText>
+                        )}
                         <ThemedText className="text-right text-sm font-normal text-gray-400">
                           {/* {intl.formatDisplayName(c.iso_3166_1, {
                             type: 'region',
