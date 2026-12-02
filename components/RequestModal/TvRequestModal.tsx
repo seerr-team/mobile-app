@@ -574,11 +574,27 @@ const TvRequestModal = ({
                               }
                               disabled={
                                 !!mediaSeason ||
-                                !!seasonRequest ||
-                                editingSeasons.includes(season.seasonNumber)
+                                (!!quota?.tv.limit &&
+                                  currentlyRemaining <= 0 &&
+                                  !isSelectedSeason(season.seasonNumber)) ||
+                                (!!seasonRequest &&
+                                  !editingSeasons.includes(season.seasonNumber))
                               }
                               trackColor={{ false: '#374151', true: '#6366f1' }}
                               thumbColor="#ffffff"
+                              style={{
+                                opacity:
+                                  !!mediaSeason ||
+                                  (!!quota?.tv.limit &&
+                                    currentlyRemaining <= 0 &&
+                                    !isSelectedSeason(season.seasonNumber)) ||
+                                  (!!seasonRequest &&
+                                    !editingSeasons.includes(
+                                      season.seasonNumber
+                                    ))
+                                    ? 0.5
+                                    : 1,
+                              }}
                             />
                           </View>
                           <ThemedText className="flex-1 whitespace-nowrap px-1 py-4 text-sm font-medium leading-5 text-gray-100 md:px-6">
