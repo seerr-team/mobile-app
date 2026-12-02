@@ -97,9 +97,9 @@ export default defineConfig(
       ],
     },
   },
-  // Node scripts and CommonJS config files
+  // Node scripts, CommonJS config files and Expo config plugins
   {
-    files: ['bin/**', '*.config.js', '.prettierrc.js'],
+    files: ['bin/**', 'plugins/**', '*.config.js', '.prettierrc.js'],
     languageOptions: {
       globals: globals.node,
     },

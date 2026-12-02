@@ -32,6 +32,7 @@
     },
     "plugins": [
       "@react-native-tvos/config-tv",
+      "./plugins/withOkHttp5",
       "expo-router",
       [
         "expo-splash-screen",
