@@ -15,7 +15,7 @@ import axios from 'axios';
 import { Formik } from 'formik';
 import { useCallback, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Linking, Pressable, View } from 'react-native';
+import { Keyboard, Linking, Pressable, View } from 'react-native';
 import * as Yup from 'yup';
 
 const messages = getSeerrMessages('components.Login');
@@ -71,6 +71,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
         validateOnBlur={false}
         validateOnChange={false}
         onSubmit={async (values) => {
+          Keyboard.dismiss();
           try {
             await axios.post(serverUrl + '/api/v1/auth/jellyfin', {
               username: values.username,

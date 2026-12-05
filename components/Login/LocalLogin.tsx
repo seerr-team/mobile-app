@@ -14,7 +14,7 @@ import ThemedText from '@app/components/Common/ThemedText';
 import axios, { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import * as Yup from 'yup';
 
 const messages = getSeerrMessages('components.Login');
@@ -52,6 +52,7 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
       validateOnBlur={false}
       validateOnChange={false}
       onSubmit={async (values) => {
+        Keyboard.dismiss();
         try {
           await axios.post(serverUrl + '/api/v1/auth/local', {
             email: values.email,

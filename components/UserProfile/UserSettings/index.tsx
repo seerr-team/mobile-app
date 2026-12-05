@@ -104,6 +104,7 @@ const UserSettings = () => {
 
   return (
     <KeyboardAwareScrollView
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingTop: topBarHeight }}
       fadingEdgeLength={topBarFadingEdge}
       extraKeyboardSpace={

@@ -27,6 +27,7 @@ const Slider = ({
   return (
     <TVFocusGuideView autoFocus>
       <FlatList
+        keyboardShouldPersistTaps="handled"
         horizontal
         data={isLoading ? [...Array(10)] : items}
         keyExtractor={(item, index) =>

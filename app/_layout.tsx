@@ -37,10 +37,7 @@ import {
   type ViewInstance,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import {
-  KeyboardAvoidingView,
-  KeyboardProvider,
-} from 'react-native-keyboard-controller';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { configureReanimatedLogger } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg from 'react-native-svg';
@@ -125,14 +122,18 @@ function RootLayout() {
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
+    let target: '/login' | '/setup' | null = null;
     if (serverUrl && settings.currentSettings && !user) {
-      if (pathname !== '/login') {
-        router.replace('/login');
-      }
+      target = '/login';
     } else if (!serverUrl || !settings.currentSettings || !user) {
-      if (pathname !== '/setup') {
-        router.replace('/setup');
+      target = '/setup';
+    }
+    if (target && pathname !== target) {
+      // Unmount all session screens so their SWR hooks stop erroring without a session
+      if (router.canDismiss()) {
+        router.dismissAll();
       }
+      router.replace(target);
     }
   }, [pathname, serverUrl, settings.currentSettings, user]);
 
@@ -232,13 +233,7 @@ function RootLayout() {
           fetcher: (url: string) => axios.get(url).then((res) => res.data),
         })}
       >
-        <KeyboardAvoidingView
-          behavior="padding"
-          enabled={pathname === '/setup' || pathname === '/login'}
-          className="flex-1 bg-gray-900"
-        >
-          {appContent}
-        </KeyboardAvoidingView>
+        <View className="flex-1 bg-gray-900">{appContent}</View>
         <ToastContainer />
       </SWRConfig>
     </GestureHandlerRootView>

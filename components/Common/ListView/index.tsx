@@ -67,6 +67,8 @@ const ListView = ({
     <View className="px-2">
       <TVFocusGuideView autoFocus>
         <FlatList
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           key={orientation}
           ListHeaderComponent={
             header

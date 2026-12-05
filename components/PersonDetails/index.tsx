@@ -229,6 +229,7 @@ const PersonDetails = () => {
 
   return (
     <ScrollView
+      keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
       fadingEdgeLength={topBarFadingEdge}

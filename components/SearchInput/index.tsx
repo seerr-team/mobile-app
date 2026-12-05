@@ -14,24 +14,26 @@ const SearchInput = () => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
-  useEffect(() => {
-    if (searchValue !== '') {
+  // Navigate from the change handler rather than an effect: an effect that
+  // also depends on `pathname` would fire when a search result is opened and
+  // send the user straight back to /search with the stale query.
+  const onChangeText = (text: string) => {
+    setSearchValue(text);
+    if (text !== '') {
       if (pathname === '/search') {
-        router.setParams({ query: searchValue });
+        router.setParams({ query: text });
       } else {
-        router.replace({
-          pathname: '/search',
-          params: { query: searchValue },
-        });
+        router.replace({ pathname: '/search', params: { query: text } });
       }
     } else {
       inputRef.current?.blur();
     }
-  }, [searchValue, pathname]);
+  };
 
   useEffect(() => {
     if (pathname !== '/search') {
       setSearchValue('');
+      inputRef.current?.blur();
     }
   }, [pathname]);
 
@@ -50,7 +52,7 @@ const SearchInput = () => {
         placeholder={intl.formatMessage(messages.searchPlaceholder)}
         autoComplete="off"
         value={searchValue}
-        onChangeText={(e) => setSearchValue(e)}
+        onChangeText={onChangeText}
         onFocus={() => setIsOpen(true)}
         onBlur={() => {
           if (searchValue === '' && pathname === '/search') {

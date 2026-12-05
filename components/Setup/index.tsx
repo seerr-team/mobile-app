@@ -18,6 +18,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useDispatch } from 'react-redux';
 
 export default function Setup() {
@@ -95,73 +96,78 @@ export default function Setup() {
   }
 
   return (
-    <ScrollView contentContainerClassName="flex-grow justify-center">
-      <View className="relative z-40 mt-10 flex flex-col items-center px-4 sm:mx-auto sm:w-full sm:max-w-md md:mt-2">
-        <View className="tv:bg-reg-500 relative w-full max-w-full">
-          <Image
-            style={{
-              width: '100%',
-              height: dimensions.height * 0.3,
-            }}
-            contentFit="contain"
-            source={LogoStacked}
-          />
-        </View>
-      </View>
-      <View className="relative z-50 mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <ThemedText className="mt-12 text-center text-3xl font-bold md:mt-0 md:text-2xl">
-          Enter the server address to continue.
-        </ThemedText>
-        <View className="mt-8 w-full bg-gray-800/50 px-10 py-8 sm:rounded-lg">
-          <View className="">
-            <ThemedText className="mb-1 text-lg font-bold text-white">
-              Server address
-            </ThemedText>
-            <TextInput
-              value={inputUrl}
-              onChangeText={setInputUrl}
-              placeholder="https://example.com"
-              autoCapitalize="none"
-              autoCorrect={false}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="flex-grow justify-center"
+      >
+        <View className="relative z-40 mt-10 flex flex-col items-center px-4 sm:mx-auto sm:w-full sm:max-w-md md:mt-2">
+          <View className="tv:bg-reg-500 relative w-full max-w-full">
+            <Image
+              style={{
+                width: '100%',
+                height: dimensions.height * 0.3,
+              }}
+              contentFit="contain"
+              source={LogoStacked}
             />
-            {error === ConnectionErrorType.SERVER_NOT_REACHABLE && (
-              <ThemedText className="mt-1.5 text-red-500">
-                Unable to connect to server
-              </ThemedText>
-            )}
-            {error === ConnectionErrorType.SERVER_NOT_INITIALIZED && (
-              <ThemedText className="mt-1.5 text-red-500">
-                Server not initialized
-              </ThemedText>
-            )}
-            {error === ConnectionErrorType.SERVER_NOT_SEERR && (
-              <ThemedText className="mt-1.5 text-red-500">
-                Specified server is not a Seerr server
-              </ThemedText>
-            )}
-            {error === ConnectionErrorType.SERVER_NOT_UPTODATE && (
-              <ThemedText className="mt-1.5 text-red-500">
-                Server is not up-to-date. Minimum version required:{' '}
-                {minimumServerVersion}
-              </ThemedText>
-            )}
-            {errorDescription && (
-              <ThemedText className="mt-1 text-xs text-red-500">
-                {errorDescription}
-              </ThemedText>
-            )}
-          </View>
-          <View className="mt-8 flex border-t border-gray-700 pt-5">
-            <Button
-              onClick={() => checkServer(inputUrl)}
-              className="self-end"
-              disabled={loading}
-            >
-              {loading ? 'Connecting...' : 'Connect'}
-            </Button>
           </View>
         </View>
-      </View>
-    </ScrollView>
+        <View className="relative z-50 mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+          <ThemedText className="mt-12 text-center text-3xl font-bold md:mt-0 md:text-2xl">
+            Enter the server address to continue.
+          </ThemedText>
+          <View className="mt-8 w-full bg-gray-800/50 px-10 py-8 sm:rounded-lg">
+            <View className="">
+              <ThemedText className="mb-1 text-lg font-bold text-white">
+                Server address
+              </ThemedText>
+              <TextInput
+                value={inputUrl}
+                onChangeText={setInputUrl}
+                placeholder="https://example.com"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              {error === ConnectionErrorType.SERVER_NOT_REACHABLE && (
+                <ThemedText className="mt-1.5 text-red-500">
+                  Unable to connect to server
+                </ThemedText>
+              )}
+              {error === ConnectionErrorType.SERVER_NOT_INITIALIZED && (
+                <ThemedText className="mt-1.5 text-red-500">
+                  Server not initialized
+                </ThemedText>
+              )}
+              {error === ConnectionErrorType.SERVER_NOT_SEERR && (
+                <ThemedText className="mt-1.5 text-red-500">
+                  Specified server is not a Seerr server
+                </ThemedText>
+              )}
+              {error === ConnectionErrorType.SERVER_NOT_UPTODATE && (
+                <ThemedText className="mt-1.5 text-red-500">
+                  Server is not up-to-date. Minimum version required:{' '}
+                  {minimumServerVersion}
+                </ThemedText>
+              )}
+              {errorDescription && (
+                <ThemedText className="mt-1 text-xs text-red-500">
+                  {errorDescription}
+                </ThemedText>
+              )}
+            </View>
+            <View className="mt-8 flex border-t border-gray-700 pt-5">
+              <Button
+                onClick={() => checkServer(inputUrl)}
+                className="self-end"
+                disabled={loading}
+              >
+                {loading ? 'Connecting...' : 'Connect'}
+              </Button>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

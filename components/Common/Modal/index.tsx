@@ -83,6 +83,7 @@ const Modal = ({
       >
         <View className="flex-1 items-center justify-center">
           <ScrollView
+            keyboardShouldPersistTaps="handled"
             className="w-full"
             contentContainerClassName="flex justify-center items-center flex-grow"
           >

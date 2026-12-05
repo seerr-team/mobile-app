@@ -94,6 +94,7 @@ Listbox.Options = function ListboxOptions({ children }: OptionsProps) {
           onPress={() => setOpen(false)}
         />
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           className="shadow-xs z-50 overflow-auto rounded-md border border-gray-700 bg-gray-800 py-1 shadow-lg"
           contentContainerClassName="flex flex-col justify-center items-stretch"
         >
