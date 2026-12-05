@@ -14,6 +14,7 @@ import store from '@app/store';
 import { setServerUrl } from '@app/store/appSettingsSlice';
 import { setSettings } from '@app/store/serverSettingsSlice';
 import '@app/utils/interceptCsrfToken';
+import { loadDisplayNamesLocaleData } from '@app/utils/polyfillIntl';
 import { getServerSettings } from '@app/utils/serverSettings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import enMessages from '@seerr/src/i18n/locale/en.json';
@@ -266,6 +267,7 @@ function RootLayoutWithIntl() {
       ? user.settings.locale
       : settings.currentSettings?.locale;
     if (setLocale && newLocale) {
+      loadDisplayNamesLocaleData(newLocale);
       setLocale(newLocale as AvailableLocale);
     }
   }, [setLocale, settings.currentSettings?.locale, user]);

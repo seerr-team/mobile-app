@@ -53,16 +53,6 @@ const ListView = ({
     { type: 'or' }
   );
 
-  if (isEmpty && !isLoading) {
-    return (
-      <View className="flex w-full flex-1 items-center justify-center">
-        <ThemedText className="text-center text-2xl text-gray-400">
-          {intl.formatMessage(globalMessages.noresults)}
-        </ThemedText>
-      </View>
-    );
-  }
-
   return (
     <View className="px-2">
       <TVFocusGuideView autoFocus>
@@ -81,6 +71,15 @@ const ListView = ({
                   );
                 }
               : undefined
+          }
+          // Like the web, the header stays above the empty state so its
+          // controls (e.g. the Discover filters) remain reachable
+          ListEmptyComponent={
+            isEmpty && !isLoading ? (
+              <ThemedText className="mt-64 w-full text-center text-2xl text-gray-400">
+                {intl.formatMessage(globalMessages.noresults)}
+              </ThemedText>
+            ) : undefined
           }
           renderItem={({ item }) => item}
           numColumns={orientation === 'portrait' ? 2 : 8}

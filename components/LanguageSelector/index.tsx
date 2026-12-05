@@ -1,5 +1,6 @@
 import ThemedText from '@app/components/Common/ThemedText';
 import useServerUrl from '@app/hooks/useServerUrl';
+import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
 import { ChevronDown, XMark } from '@nandorojo/heroicons/24/outline';
@@ -15,6 +16,7 @@ import {
 import useSWR from 'swr';
 
 const messages = getSeerrMessages('components.LanguageSelector');
+const filterMessages = getSeerrMessages('components.Discover.FilterSlideover');
 
 type OptionType = {
   value: string;
@@ -49,14 +51,15 @@ const LanguageSelector = ({
 
   const sortedLanguages = useMemo(() => {
     languages?.forEach((language) => {
-      language.name = language.name =
-        language.name.includes('?') || !language.name
-          ? language.english_name
-          : language.name;
+      language.name =
+        intl.formatDisplayName(language.iso_639_1, {
+          type: 'language',
+          fallback: 'none',
+        }) ?? language.english_name;
     });
 
     return sortBy(languages, 'name');
-  }, [languages]);
+  }, [intl, languages]);
 
   const languageName = (languageCode: string) =>
     sortedLanguages?.find((language) => language.iso_639_1 === languageCode)
@@ -68,10 +71,14 @@ const LanguageSelector = ({
       value: language.iso_639_1,
     })) ?? [];
 
-  if (isUserSettings) {
-    options.unshift({
-      value: 'server',
-      label: intl.formatMessage(messages.languageServerDefault, {
+  const allLanguagesLabel = intl.formatMessage(
+    messages.originalLanguageDefault
+  );
+
+  // The default (server language in user settings, all languages otherwise)
+  // is shown as the placeholder rather than as a selected item
+  const defaultLabel = isUserSettings
+    ? intl.formatMessage(messages.languageServerDefault, {
         language: serverValue
           ? serverValue
               .split('|')
@@ -82,17 +89,28 @@ const LanguageSelector = ({
                   b: curr,
                 })
               )
-          : intl.formatMessage(messages.originalLanguageDefault),
-      }),
+          : allLanguagesLabel,
+      })
+    : allLanguagesLabel;
+
+  if (isUserSettings) {
+    options.unshift({
+      value: 'all',
+      label: allLanguagesLabel,
       isFixed: true,
     });
   }
 
-  options.unshift({
-    value: 'all',
-    label: intl.formatMessage(messages.originalLanguageDefault),
-    isFixed: true,
-  });
+  const selectedValues =
+    isUserSettings && value === 'all'
+      ? ['all']
+      : !value || value === 'server'
+        ? []
+        : value
+            .split('|')
+            .filter((code) =>
+              sortedLanguages?.some((lang) => lang.iso_639_1 === code)
+            );
 
   return (
     <Pressable
@@ -104,48 +122,27 @@ const LanguageSelector = ({
       <MultiSelect
         ref={dropdownRef}
         data={options}
+        alwaysRenderSelectedItem
         labelField="label"
         valueField="value"
-        value={
-          (isUserSettings && value === 'all') || (!isUserSettings && !value)
-            ? ['all']
-            : (value === '' || !value || value === 'server') && isUserSettings
-              ? ['server']
-              : (
-                  value
-                    ?.split('|')
-                    .map((code) => {
-                      const matchedLanguage = sortedLanguages?.find(
-                        (lang) => lang.iso_639_1 === code
-                      );
-
-                      if (!matchedLanguage) {
-                        return undefined;
-                      }
-
-                      return {
-                        label: matchedLanguage.name,
-                        value: matchedLanguage.iso_639_1,
-                      };
-                    })
-                    .filter((option) => option !== undefined) as OptionType[]
-                ).map((option) => option.value)
+        value={selectedValues}
+        placeholder={
+          selectedValues.length === 0
+            ? defaultLabel
+            : intl.formatMessage(filterMessages.originalLanguage)
         }
-        onChange={(value) => {
-          if (value.every((v) => v === 'server')) {
+        onChange={(selected) => {
+          if (selected.length === 0) {
             return setFieldValue(fieldName, '');
           }
 
-          if (value.every((v) => v === 'all')) {
+          if (selected.every((v) => v === 'all')) {
             return setFieldValue(fieldName, isUserSettings ? 'all' : '');
           }
 
           setFieldValue(
             fieldName,
-            value
-              .map((lang) => lang)
-              .filter((v) => v !== 'all')
-              .join('|')
+            selected.filter((v) => v !== 'all').join('|')
           );
         }}
         disable={isDisabled}
@@ -161,7 +158,7 @@ const LanguageSelector = ({
           marginBottom: 4,
         }}
         containerStyle={{
-          marginTop: 4,
+          ...dropdownContainerMargins(4),
           backgroundColor: '#1f2937',
           borderWidth: 1,
           borderRadius: 6,
@@ -191,7 +188,7 @@ const LanguageSelector = ({
         )}
         renderSelectedItem={(item, unSelect) => (
           <Pressable onPress={() => unSelect && unSelect(item)}>
-            <View className="flex flex-row items-center gap-2 rounded border border-gray-500 bg-gray-800 px-2 py-1">
+            <View className="mt-1 flex flex-row items-center gap-2 rounded border border-gray-500 bg-gray-800 px-2 py-1">
               <ThemedText className="text-xs">{item.label}</ThemedText>
               <XMark color="#ffffff" width={15} height={15} />
             </View>

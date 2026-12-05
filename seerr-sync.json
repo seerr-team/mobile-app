@@ -33,6 +33,8 @@
     "store/serverSettingsSlice.ts": "src/context/SettingsContext.tsx"
   },
   "mobileOnly": [
+    "components/Common/AsyncSelect/index.tsx",
+    "components/Common/DateInput/index.tsx",
     "components/Common/Disclosure/index.tsx",
     "components/Common/FormattedRelativeTime/index.tsx",
     "components/Common/Listbox/index.tsx",
@@ -42,6 +44,7 @@
     "hooks/useServerUrl.ts",
     "store/appSettingsSlice.ts",
     "store/index.ts",
+    "utils/dropdownHelpers.ts",
     "utils/withAfterInteractions.tsx"
   ],
   "ignore": [

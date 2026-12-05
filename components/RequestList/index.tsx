@@ -250,7 +250,7 @@ const RequestList = () => {
       {data?.results.map((request) => {
         return (
           <TVFocusGuideView autoFocus key={`request-list-${request.id}`}>
-            <View className="py-2">
+            <View className="px-2 pb-2">
               {/* <RequestItem
                 request={request}
                 revalidateList={() => revalidate()}

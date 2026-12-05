@@ -79,15 +79,23 @@ export const useQueryParams = (): UseQueryParamReturnedFunction => {
       query: Record<string, string | undefined>,
       routerAction: 'push' | 'replace' = 'push'
     ) => {
-      const newParams = {
-        ...currentParams,
-        ...query,
-      };
+      // Mirrors the web's `newRoute.path !== router.asPath` check: navigating
+      // with unchanged params still re-renders the screen, which loops with
+      // components that update params from an effect (MultiRangeSlider).
+      const hasChanges = Object.keys(query).some(
+        (key) => (query[key] || undefined) !== (currentParams[key] || undefined)
+      );
+
+      if (!hasChanges) {
+        return;
+      }
 
       if (routerAction === 'replace') {
-        router.replace(pathname, newParams);
+        // setParams merges into the current route's params (dynamic segments
+        // included) without navigating away from the screen.
+        router.setParams(query);
       } else {
-        router.push(pathname, newParams);
+        router.push({ pathname, params: { ...currentParams, ...query } });
       }
     },
     [pathname, currentParams, router]

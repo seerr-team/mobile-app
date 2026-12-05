@@ -1,43 +1,30 @@
-// import Button from '@app/components/Common/Button';
+import Button from '@app/components/Common/Button';
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
+import ThemedText from '@app/components/Common/ThemedText';
 import type { FilterOptions } from '@app/components/Discover/constants';
 import {
-  // countActiveFilters,
+  countActiveFilters,
   prepareFilterValues,
 } from '@app/components/Discover/constants';
-// import FilterSlideover from '@app/components/Discover/FilterSlideover';
-import useDiscover from '@app/hooks/useDiscover';
-// import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
+import FilterSlideover from '@app/components/Discover/FilterSlideover';
 import ErrorPage from '@app/components/ErrorPage';
-// import { BarsArrowDown, Funnel } from '@nandorojo/heroicons/24/solid';
-// import type { TvSortOptions as TMDBSortOptions } from '@server/api/themoviedb';
-import type { TvResult } from '@server/models/Search';
-// import { useState } from 'react';
+import useDiscover from '@app/hooks/useDiscover';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
+import { Funnel } from '@nandorojo/heroicons/24/solid';
+import type { TvResult } from '@server/models/Search';
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { View } from 'react-native';
 
 const messages = getSeerrMessages('components.Discover.DiscoverTv');
 
-// const SortOptions: Record<string, TMDBSortOptions> = {
-//   PopularityAsc: 'popularity.asc',
-//   PopularityDesc: 'popularity.desc',
-//   FirstAirDateAsc: 'first_air_date.asc',
-//   FirstAirDateDesc: 'first_air_date.desc',
-//   TmdbRatingAsc: 'vote_average.asc',
-//   TmdbRatingDesc: 'vote_average.desc',
-//   TitleAsc: 'original_name.asc',
-//   TitleDesc: 'original_name.desc',
-// } as const;
-
 const DiscoverTv = () => {
   const intl = useIntl();
-  // const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const searchParams = useLocalSearchParams();
   const preparedFilters = prepareFilterValues(searchParams);
-  // const updateQueryParams = useUpdateQueryParams({});
 
   const {
     isLoadingInitialData,
@@ -51,6 +38,8 @@ const DiscoverTv = () => {
     ...preparedFilters,
   });
 
+  const activeFilters = countActiveFilters(preparedFilters);
+
   if (error) {
     return <ErrorPage statusCode={500} />;
   }
@@ -58,75 +47,42 @@ const DiscoverTv = () => {
   const title = intl.formatMessage(messages.discovertv);
 
   return (
-    <>
-      <View>
-        {/* <div className="mt-2 flex flex-grow flex-col sm:flex-row lg:flex-grow-0">
-          <div className="mb-2 flex flex-grow sm:mb-0 sm:mr-2 lg:flex-grow-0">
-            <span className="inline-flex cursor-default items-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3 text-gray-100 sm:text-sm">
-              <BarsArrowDown className="h-6 w-6" />
-            </span>
-            <select
-              id="sortBy"
-              name="sortBy"
-              className="rounded-r-only"
-              value={preparedFilters.sortBy || SortOptions.PopularityDesc}
-              onChange={(e) => updateQueryParams('sortBy', e.target.value)}
+    <View>
+      <FilterSlideover
+        type="tv"
+        currentFilters={preparedFilters}
+        onClose={() => setShowFilters(false)}
+        show={showFilters}
+      />
+      <ListView
+        header={
+          <View className="flex flex-row items-center justify-between">
+            <Header>{title}</Header>
+            <Button
+              onClick={() => setShowFilters(true)}
+              buttonType="ghost"
+              className="mx-2 mb-4 mt-8 flex flex-row items-center justify-center"
             >
-              <option value={SortOptions.PopularityDesc}>
-                {intl.formatMessage(messages.sortPopularityDesc)}
-              </option>
-              <option value={SortOptions.PopularityAsc}>
-                {intl.formatMessage(messages.sortPopularityAsc)}
-              </option>
-              <option value={SortOptions.FirstAirDateDesc}>
-                {intl.formatMessage(messages.sortFirstAirDateDesc)}
-              </option>
-              <option value={SortOptions.FirstAirDateAsc}>
-                {intl.formatMessage(messages.sortFirstAirDateAsc)}
-              </option>
-              <option value={SortOptions.TmdbRatingDesc}>
-                {intl.formatMessage(messages.sortTmdbRatingDesc)}
-              </option>
-              <option value={SortOptions.TmdbRatingAsc}>
-                {intl.formatMessage(messages.sortTmdbRatingAsc)}
-              </option>
-              <option value={SortOptions.TitleAsc}>
-                {intl.formatMessage(messages.sortTitleAsc)}
-              </option>
-              <option value={SortOptions.TitleDesc}>
-                {intl.formatMessage(messages.sortTitleDesc)}
-              </option>
-            </select>
-          </div>
-          <FilterSlideover
-            type="tv"
-            currentFilters={preparedFilters}
-            onClose={() => setShowFilters(false)}
-            show={showFilters}
-          />
-          <div className="mb-2 flex flex-grow sm:mb-0 lg:flex-grow-0">
-            <Button onClick={() => setShowFilters(true)} className="w-full">
-              <Funnel />
-              <span>
-                {intl.formatMessage(messages.activefilters, {
-                  count: countActiveFilters(preparedFilters),
-                })}
-              </span>
+              <Funnel color="white" width={24} height={24} />
+              {activeFilters > 0 && (
+                <View className="absolute -right-2 -top-2 h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1">
+                  <ThemedText className="text-xs font-bold">
+                    {activeFilters}
+                  </ThemedText>
+                </View>
+              )}
             </Button>
-          </div>
-        </div> */}
-        <ListView
-          header={<Header>{title}</Header>}
-          items={titles}
-          isEmpty={isEmpty}
-          isReachingEnd={isReachingEnd}
-          isLoading={
-            isLoadingInitialData || (isLoadingMore && (titles?.length ?? 0) > 0)
-          }
-          onScrollBottom={fetchMore}
-        />
-      </View>
-    </>
+          </View>
+        }
+        items={titles}
+        isEmpty={isEmpty}
+        isReachingEnd={isReachingEnd}
+        isLoading={
+          isLoadingInitialData || (isLoadingMore && (titles?.length ?? 0) > 0)
+        }
+        onScrollBottom={fetchMore}
+      />
+    </View>
   );
 };
 

@@ -1,4 +1,5 @@
 import ThemedText from '@app/components/Common/ThemedText';
+import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import { ChevronDown } from '@nandorojo/heroicons/24/solid';
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -11,6 +12,7 @@ export interface SimpleSelectProps<T = { label: string; value: string }> {
   placeholder?: string;
   renderItem?: (item: T, selected?: boolean) => React.ReactElement | null;
   disabled?: boolean;
+  style?: object;
 }
 
 export default function SimpleSelect<T>({
@@ -20,6 +22,7 @@ export default function SimpleSelect<T>({
   placeholder,
   renderItem,
   disabled,
+  style,
 }: SimpleSelectProps<T>) {
   const [isFocused, setIsFocused] = useState(false);
   const dropdownRef = useRef<IDropdownRef>(null);
@@ -49,9 +52,10 @@ export default function SimpleSelect<T>({
           borderRadius: 6,
           borderColor: isFocused ? '#3b82f6' : '#6b7280',
           paddingRight: 8,
+          ...style,
         }}
         containerStyle={{
-          marginTop: 4,
+          ...dropdownContainerMargins(4),
           backgroundColor: '#1f2937',
           borderWidth: 1,
           borderRadius: 6,

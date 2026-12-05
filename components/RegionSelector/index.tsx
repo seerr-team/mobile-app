@@ -2,8 +2,8 @@ import Flag from '@app/components/Common/Flag';
 import ThemedText from '@app/components/Common/ThemedText';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
+import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
-import '@formatjs/intl-displaynames/polyfill.js';
 import { ChevronDown } from '@nandorojo/heroicons/24/solid';
 import type { Region } from '@server/lib/settings';
 import { countries } from 'country-flag-icons';
@@ -164,7 +164,7 @@ const RegionSelector = ({
           paddingRight: 8,
         }}
         containerStyle={{
-          marginTop: 4,
+          ...dropdownContainerMargins(4),
           backgroundColor: '#1f2937',
           borderWidth: 1,
           borderRadius: 6,

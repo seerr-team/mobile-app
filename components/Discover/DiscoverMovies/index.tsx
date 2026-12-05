@@ -1,40 +1,27 @@
-// import Button from '@app/components/Common/Button';
+import Button from '@app/components/Common/Button';
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
+import ThemedText from '@app/components/Common/ThemedText';
 import type { FilterOptions } from '@app/components/Discover/constants';
 import {
-  // countActiveFilters,
+  countActiveFilters,
   prepareFilterValues,
 } from '@app/components/Discover/constants';
-// import FilterSlideover from '@app/components/Discover/FilterSlideover';
-import useDiscover from '@app/hooks/useDiscover';
-// import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
+import FilterSlideover from '@app/components/Discover/FilterSlideover';
 import ErrorPage from '@app/components/ErrorPage';
+import useDiscover from '@app/hooks/useDiscover';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
-// import { BarsArrowDown, Funnel } from '@nandorojo/heroicons/24/solid';
-// import type { MovieSortOptions as TMDBSortOptions } from '@server/api/themoviedb';
+import { Funnel } from '@nandorojo/heroicons/24/solid';
 import type { MovieResult } from '@server/models/Search';
-// import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { View } from 'react-native';
 
 const messages = getSeerrMessages('components.Discover.DiscoverMovies');
 
-// const SortOptions: Record<string, TMDBSortOptions> = {
-//   PopularityAsc: 'popularity.asc',
-//   PopularityDesc: 'popularity.desc',
-//   ReleaseDateAsc: 'release_date.asc',
-//   ReleaseDateDesc: 'release_date.desc',
-//   TmdbRatingAsc: 'vote_average.asc',
-//   TmdbRatingDesc: 'vote_average.desc',
-//   TitleAsc: 'original_title.asc',
-//   TitleDesc: 'original_title.desc',
-// } as const;
-
 const DiscoverMovies = () => {
   const intl = useIntl();
-  // const updateQueryParams = useUpdateQueryParams({});
 
   const searchParams = useLocalSearchParams();
   const preparedFilters = prepareFilterValues(searchParams);
@@ -51,7 +38,9 @@ const DiscoverMovies = () => {
     '/api/v1/discover/movies',
     preparedFilters
   );
-  // const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const activeFilters = countActiveFilters(preparedFilters);
 
   if (error) {
     return <ErrorPage statusCode={500} />;
@@ -61,63 +50,32 @@ const DiscoverMovies = () => {
 
   return (
     <View>
-      {/* <div className="mt-2 flex flex-grow flex-col sm:flex-row lg:flex-grow-0">
-        <div className="mb-2 flex flex-grow sm:mb-0 sm:mr-2 lg:flex-grow-0">
-          <span className="inline-flex cursor-default items-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3 text-gray-100 sm:text-sm">
-            <BarsArrowDown className="h-6 w-6" />
-          </span>
-          <select
-            id="sortBy"
-            name="sortBy"
-            className="rounded-r-only"
-            value={preparedFilters.sortBy || SortOptions.PopularityDesc}
-            onChange={(e) => updateQueryParams('sortBy', e.target.value)}
-          >
-            <option value={SortOptions.PopularityDesc}>
-              {intl.formatMessage(messages.sortPopularityDesc)}
-            </option>
-            <option value={SortOptions.PopularityAsc}>
-              {intl.formatMessage(messages.sortPopularityAsc)}
-            </option>
-            <option value={SortOptions.ReleaseDateDesc}>
-              {intl.formatMessage(messages.sortReleaseDateDesc)}
-            </option>
-            <option value={SortOptions.ReleaseDateAsc}>
-              {intl.formatMessage(messages.sortReleaseDateAsc)}
-            </option>
-            <option value={SortOptions.TmdbRatingDesc}>
-              {intl.formatMessage(messages.sortTmdbRatingDesc)}
-            </option>
-            <option value={SortOptions.TmdbRatingAsc}>
-              {intl.formatMessage(messages.sortTmdbRatingAsc)}
-            </option>
-            <option value={SortOptions.TitleAsc}>
-              {intl.formatMessage(messages.sortTitleAsc)}
-            </option>
-            <option value={SortOptions.TitleDesc}>
-              {intl.formatMessage(messages.sortTitleDesc)}
-            </option>
-          </select>
-        </div>
-        <FilterSlideover
-          type="movie"
-          currentFilters={preparedFilters}
-          onClose={() => setShowFilters(false)}
-          show={showFilters}
-        />
-        <div className="mb-2 flex flex-grow sm:mb-0 lg:flex-grow-0">
-          <Button onClick={() => setShowFilters(true)} className="w-full">
-            <Funnel />
-            <span>
-              {intl.formatMessage(messages.activefilters, {
-                count: countActiveFilters(preparedFilters),
-              })}
-            </span>
-          </Button>
-        </div>
-      </div> */}
+      <FilterSlideover
+        type="movie"
+        currentFilters={preparedFilters}
+        onClose={() => setShowFilters(false)}
+        show={showFilters}
+      />
       <ListView
-        header={<Header>{title}</Header>}
+        header={
+          <View className="flex flex-row items-center justify-between">
+            <Header>{title}</Header>
+            <Button
+              onClick={() => setShowFilters(true)}
+              buttonType="ghost"
+              className="mx-2 mb-4 mt-8 flex flex-row items-center justify-center"
+            >
+              <Funnel color="white" width={24} height={24} />
+              {activeFilters > 0 && (
+                <View className="absolute -right-2 -top-2 h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1">
+                  <ThemedText className="text-xs font-bold">
+                    {activeFilters}
+                  </ThemedText>
+                </View>
+              )}
+            </Button>
+          </View>
+        }
         items={titles}
         isEmpty={isEmpty}
         isLoading={

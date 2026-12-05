@@ -8,6 +8,7 @@ import useServerUrl from '@app/hooks/useServerUrl';
 import useToasts from '@app/hooks/useToasts';
 import type { User } from '@app/hooks/useUser';
 import { Permission, useUser } from '@app/hooks/useUser';
+import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
 import { formatBytes } from '@app/utils/numberHelpers';
@@ -886,6 +887,7 @@ const AdvancedRequester = ({
               >
                 <MultiSelect
                   ref={tagDropdownRef}
+                  alwaysRenderSelectedItem
                   data={(serverData?.tags ?? []).map((tag) => ({
                     label: tag.label,
                     value: tag.id.toString(),
@@ -933,7 +935,7 @@ const AdvancedRequester = ({
                     fontSize: 14,
                   }}
                   containerStyle={{
-                    marginTop: 24,
+                    ...dropdownContainerMargins(24),
                     backgroundColor: '#1f2937',
                     borderWidth: 1,
                     borderRadius: 6,
