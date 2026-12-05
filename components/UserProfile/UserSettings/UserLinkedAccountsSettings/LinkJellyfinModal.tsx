@@ -1,5 +1,6 @@
 import Alert from '@app/components/Common/Alert';
 import Button from '@app/components/Common/Button';
+import FormikValidateOnChange from '@app/components/Common/FormikValidateOnChange';
 import Modal from '@app/components/Common/Modal';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
@@ -61,6 +62,7 @@ const LinkJellyfinModal = ({
         password: '',
       }}
       validationSchema={JellyfinLoginSchema}
+      validateOnChange={false}
       onSubmit={async ({ username, password }) => {
         try {
           setError(null);
@@ -118,6 +120,7 @@ const LinkJellyfinModal = ({
             title={intl.formatMessage(messages.title, { mediaServerName })}
             // dialogClass="sm:max-w-lg"
           >
+            <FormikValidateOnChange />
             <View id="link-jellyfin-account">
               <ThemedText className="mb-2 text-gray-300">
                 {intl.formatMessage(messages.description, {
@@ -141,6 +144,7 @@ const LinkJellyfinModal = ({
                     onChangeText={(text) => setFieldValue('username', text)}
                     onBlur={handleBlur('username')}
                     autoCapitalize="none"
+                    autoComplete="username"
                   />
                 </View>
                 {errors.username && touched.username && (
@@ -157,7 +161,8 @@ const LinkJellyfinModal = ({
                     value={values.password}
                     onChangeText={(text) => setFieldValue('password', text)}
                     onBlur={handleBlur('password')}
-                    secureTextEntry={true}
+                    autoComplete="current-password"
+                    secureTextEntry
                   />
                 </View>
                 {errors.password && touched.password && (

@@ -1,5 +1,6 @@
 import Alert from '@app/components/Common/Alert';
 import Button from '@app/components/Common/Button';
+import FormikValidateOnChange from '@app/components/Common/FormikValidateOnChange';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
@@ -104,6 +105,7 @@ const UserPasswordChange = () => {
           confirmPassword: '',
         }}
         validationSchema={PasswordChangeSchema}
+        validateOnChange={false}
         enableReinitialize
         onSubmit={async (values, { resetForm }) => {
           try {
@@ -147,6 +149,7 @@ const UserPasswordChange = () => {
         }) => {
           return (
             <View className="section">
+              <FormikValidateOnChange />
               {!data.hasPassword && (
                 <Alert
                   type="warning"
@@ -169,7 +172,8 @@ const UserPasswordChange = () => {
                         onBlur={handleBlur('currentPassword')}
                         value={values.currentPassword}
                         autoCapitalize="none"
-                        secureTextEntry={true}
+                        autoComplete="current-password"
+                        secureTextEntry
                       />
                     </View>
                     {errors.currentPassword &&
@@ -193,7 +197,8 @@ const UserPasswordChange = () => {
                       onBlur={handleBlur('newPassword')}
                       value={values.newPassword}
                       autoCapitalize="none"
-                      secureTextEntry={true}
+                      autoComplete="new-password"
+                      secureTextEntry
                     />
                   </View>
                   {errors.newPassword &&
@@ -216,7 +221,8 @@ const UserPasswordChange = () => {
                       onBlur={handleBlur('confirmPassword')}
                       value={values.confirmPassword}
                       autoCapitalize="none"
-                      secureTextEntry={true}
+                      autoComplete="new-password"
+                      secureTextEntry
                     />
                   </View>
                   {errors.confirmPassword &&

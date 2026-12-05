@@ -1,4 +1,5 @@
 import Button from '@app/components/Common/Button';
+import FormikValidateOnChange from '@app/components/Common/FormikValidateOnChange';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
 import JellyfinQuickConnectModal from '@app/components/Login/JellyfinQuickConnectModal';
@@ -68,6 +69,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
         }}
         validationSchema={LoginSchema}
         validateOnBlur={false}
+        validateOnChange={false}
         onSubmit={async (values) => {
           try {
             await axios.post(serverUrl + '/api/v1/auth/jellyfin', {
@@ -113,6 +115,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
         }) => {
           return (
             <>
+              <FormikValidateOnChange />
               <View>
                 <ThemedText className="-mt-1 mb-6 text-center text-lg font-bold text-neutral-200">
                   {intl.formatMessage(messages.loginwithapp, {
@@ -128,6 +131,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
                       value={values.username}
                       placeholder={intl.formatMessage(messages.username)}
                       autoCapitalize="none"
+                      autoComplete="username"
                     />
                   </View>
                   {touched.username && values.username.match(/\s$/) && (
@@ -155,7 +159,8 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
                       value={values.password}
                       placeholder={intl.formatMessage(messages.password)}
                       autoCapitalize="none"
-                      secureTextEntry={true}
+                      autoComplete="current-password"
+                      secureTextEntry
                     />
                   </View>
                   <View className="flex flex-row">
