@@ -80,9 +80,10 @@ export default function ConfirmButton({
           buttonType="danger"
           className="relative overflow-hidden"
           onClick={handlePress}
+          pressableProps={{ style: { alignSelf: 'stretch' } }}
         >
           <Animated.View
-            className="flex w-full items-center justify-center"
+            className="flex w-full flex-row items-center justify-center gap-2"
             style={{ transform: [{ translateY }], opacity }}
           >
             {children}
@@ -120,9 +121,10 @@ export default function ConfirmButton({
               buttonType="danger"
               className="relative overflow-hidden"
               onClick={handlePress}
+              pressableProps={{ style: { alignSelf: 'stretch' } }}
             >
               <Animated.View
-                className="flex w-full items-center justify-center"
+                className="flex w-full flex-row items-center justify-center gap-2"
                 style={{ transform: [{ translateY }], opacity }}
               >
                 {children}
@@ -134,7 +136,7 @@ export default function ConfirmButton({
                   opacity: confirmOpacity,
                 }}
               >
-                {confirmText}
+                <ThemedText>{confirmText}</ThemedText>
               </Animated.View>
             </Button>
           </View>

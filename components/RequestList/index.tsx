@@ -1,35 +1,34 @@
 import Button from '@app/components/Common/Button';
 import Header from '@app/components/Common/Header';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
-// import RequestItem from '@app/components/RequestList/RequestItem';
-import RequestCard from '@app/components/RequestCard';
-// import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
-import { useUser } from '@app/hooks/useUser';
-// import {
-//   BarsArrowDown,
-//   ChevronLeft,
-//   ChevronRight,
-//   Funnel,
-// } from '@nandorojo/heroicons/24/solid';
+import SimpleSelect from '@app/components/Common/SimpleSelect';
 import ThemedText from '@app/components/Common/ThemedText';
+import Tooltip from '@app/components/Common/Tooltip';
+import RequestItem from '@app/components/RequestList/RequestItem';
 import {
   useTopBarFadingEdge,
   useTopBarHeight,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
+import useSettings from '@app/hooks/useSettings';
+import { Permission, useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
+import { ExclamationTriangle } from '@nandorojo/heroicons/24/outline';
+import {
+  ArrowDown,
+  ArrowUp,
+  Bars3BottomLeft,
+  CircleStack,
+  Funnel,
+} from '@nandorojo/heroicons/24/solid';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { RequestResultsResponse } from '@server/interfaces/api/requestInterfaces';
 import { Link, useLocalSearchParams, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import {
-  RefreshControl,
-  ScrollView,
-  TVFocusGuideView,
-  View,
-} from 'react-native';
-import useSWR from 'swr';
+import { FlatList, RefreshControl, TVFocusGuideView, View } from 'react-native';
+import useSWRInfinite from 'swr/infinite';
 
 const messages = getSeerrMessages('components.RequestList');
 
@@ -47,6 +46,17 @@ enum Filter {
 
 type Sort = 'added' | 'modified';
 
+type SortDirection = 'asc' | 'desc';
+
+type MediaType = 'all' | 'movie' | 'tv';
+
+// `rounded-r-only` from the web globals.css
+const selectStyle = {
+  borderRadius: 0,
+  borderTopRightRadius: 6,
+  borderBottomRightRadius: 6,
+};
+
 const RequestList = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
@@ -54,72 +64,112 @@ const RequestList = () => {
   const topBarFadingEdge = useTopBarFadingEdge();
   const pathname = usePathname();
   const searchParams = useLocalSearchParams();
-  const { user: currentUser } = useUser();
-  const [currentFilter, setCurrentFilter] = useState<Filter>(Filter.PENDING);
-  // const [currentSort, setCurrentSort] = useState<Sort>('added');
-  // const [currentPageSize, setCurrentPageSize] = useState<number>(10);
-  const currentSort: Sort = 'added';
-  const currentPageSize = 10;
+  const { currentSettings } = useSettings();
   const { user } = useUser({
     id: Number(searchParams.userId),
   });
+  const { user: currentUser, hasPermission } = useUser();
+  const [currentFilter, setCurrentFilter] = useState<Filter>(Filter.PENDING);
+  const [currentSort, setCurrentSort] = useState<Sort>('added');
+  const [currentMediaType, setCurrentMediaType] = useState<string>('all');
+  const [currentSortDirection, setCurrentSortDirection] =
+    useState<SortDirection>('desc');
+  // The page size select of the web pagination is replaced by automatic
+  // pagination, so pages keep the web default size
+  const currentPageSize = 10;
+  // AsyncStorage is async, unlike the web localStorage: wait for the saved
+  // filters before fetching (and before saving over them)
+  const [filterSettingsRestored, setFilterSettingsRestored] = useState(false);
 
-  const page = searchParams.page ? Number(searchParams.page) : 1;
-  const pageIndex = page - 1;
-  // const updateQueryParams = useUpdateQueryParams({ page: page.toString() });
-
-  // const { data: radarrData } = useSWR<RadarrSettings[]>(
-  //   hasPermission(Permission.ADMIN) ? '/api/v1/settings/radarr' : null
-  // );
-  // const { data: sonarrData } = useSWR<SonarrSettings[]>(
-  //   hasPermission(Permission.ADMIN) ? '/api/v1/settings/sonarr' : null
-  // );
+  // The mediaType filter (Seerr v2.6.0) came with the youtubeUrl public
+  // setting, and older servers reject unknown query parameters
+  const hasMediaTypeFilter = currentSettings.youtubeUrl !== undefined;
 
   const {
     data,
     error,
+    size,
+    setSize,
+    isValidating,
     mutate: revalidate,
-  } = useSWR<RequestResultsResponse>(
-    `${serverUrl}/api/v1/request?take=${currentPageSize}&skip=${
-      pageIndex * currentPageSize
-    }&filter=${currentFilter}&sort=${currentSort}${
-      pathname.startsWith('/profile')
-        ? `&requestedBy=${currentUser?.id}`
-        : searchParams.userId
-          ? `&requestedBy=${searchParams.userId}`
-          : ''
-    }`
+  } = useSWRInfinite<RequestResultsResponse>(
+    (pageIndex: number, previousPageData: RequestResultsResponse | null) => {
+      if (!filterSettingsRestored) {
+        return null;
+      }
+
+      if (previousPageData && pageIndex + 1 > previousPageData.pageInfo.pages) {
+        return null;
+      }
+
+      return `${serverUrl}/api/v1/request?take=${currentPageSize}&skip=${
+        pageIndex * currentPageSize
+      }&filter=${currentFilter}${
+        hasMediaTypeFilter ? `&mediaType=${currentMediaType}` : ''
+      }&sort=${currentSort}&sortDirection=${currentSortDirection}${
+        pathname.startsWith('/profile')
+          ? `&requestedBy=${currentUser?.id}`
+          : searchParams.userId
+            ? `&requestedBy=${searchParams.userId}`
+            : ''
+      }`;
+    },
+    {
+      revalidateFirstPage: false,
+    }
   );
 
   // Restore last set filter values on component mount
   useEffect(() => {
-    // const filterString = window.localStorage.getItem('rl-filter-settings');
+    AsyncStorage.getItem('rl-filter-settings')
+      .then((filterString) => {
+        if (filterString) {
+          const filterSettings = JSON.parse(filterString);
 
-    // if (filterString) {
-    //   const filterSettings = JSON.parse(filterString);
+          setCurrentFilter(filterSettings.currentFilter);
+          setCurrentSort(filterSettings.currentSort);
+          if (['asc', 'desc'].includes(filterSettings.currentSortDirection)) {
+            setCurrentSortDirection(filterSettings.currentSortDirection);
+          }
+        }
+      })
+      .catch(() => {
+        // Unreadable settings: keep the defaults
+      })
+      .finally(() => {
+        // If filter value is provided in query, use that instead
+        if (Object.values(Filter).includes(searchParams.filter as Filter)) {
+          setCurrentFilter(searchParams.filter as Filter);
+        }
 
-    //   setCurrentFilter(filterSettings.currentFilter);
-    //   setCurrentSort(filterSettings.currentSort);
-    //   setCurrentPageSize(filterSettings.currentPageSize);
-    // }
-
-    // If filter value is provided in query, use that instead
-    if (Object.values(Filter).includes(searchParams.filter as Filter)) {
-      setCurrentFilter(searchParams.filter as Filter);
-    }
+        setFilterSettingsRestored(true);
+      });
   }, [searchParams.filter]);
 
   // Set filter values to local storage any time they are changed
-  // useEffect(() => {
-  //   window.localStorage.setItem(
-  //     'rl-filter-settings',
-  //     JSON.stringify({
-  //       currentFilter,
-  //       currentSort,
-  //       currentPageSize,
-  //     })
-  //   );
-  // }, [currentFilter, currentSort, currentPageSize]);
+  useEffect(() => {
+    if (!filterSettingsRestored) {
+      return;
+    }
+
+    AsyncStorage.setItem(
+      'rl-filter-settings',
+      JSON.stringify({
+        currentFilter,
+        currentMediaType,
+        currentSort,
+        currentSortDirection,
+        currentPageSize,
+      })
+    );
+  }, [
+    filterSettingsRestored,
+    currentFilter,
+    currentMediaType,
+    currentSort,
+    currentSortDirection,
+    currentPageSize,
+  ]);
 
   if (!data && !error) {
     return (
@@ -129,11 +179,27 @@ const RequestList = () => {
     );
   }
 
-  // const hasNextPage = data.pageInfo.pages > pageIndex + 1;
-  // const hasPrevPage = pageIndex > 0;
+  // Requests can move between pages while scrolling (new or deleted ones
+  // shift the offsets), so skip the ones already loaded
+  const requestIds = new Set<number>();
+  const requests = (data ?? [])
+    .flatMap((page) => page.results)
+    .filter((request) => {
+      if (requestIds.has(request.id)) {
+        return false;
+      }
+      requestIds.add(request.id);
+      return true;
+    });
+
+  const isLoadingMore =
+    size > 0 && !!data && typeof data[size - 1] === 'undefined' && isValidating;
+  const isReachingEnd =
+    !!data && (data[data.length - 1]?.pageInfo.pages ?? 0) <= data.length;
+  const serviceErrors = data?.[0]?.serviceErrors;
 
   return (
-    <ScrollView
+    <FlatList
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
@@ -150,204 +216,224 @@ const RequestList = () => {
           progressBackgroundColor={'black'}
         />
       }
-    >
-      <View className="mb-4 flex flex-col justify-between lg:flex-row lg:items-end">
-        <Header
-          subtext={
-            pathname.startsWith('/profile') ? (
-              <Link href={`/profile`} className="hover:underline">
-                <ThemedText>{currentUser?.displayName}</ThemedText>
-              </Link>
-            ) : searchParams.userId ? (
-              <Link href={`/users/${user?.id}`} className="hover:underline">
-                <ThemedText>{user?.displayName}</ThemedText>
-              </Link>
-            ) : (
-              ''
-            )
-          }
-        >
-          {intl.formatMessage(messages.requests)}
-        </Header>
-        {/* <div className="mt-2 flex flex-grow flex-col sm:flex-row lg:flex-grow-0">
-          <div className="mb-2 flex flex-grow sm:mb-0 sm:mr-2 lg:flex-grow-0">
-            <span className="inline-flex cursor-default items-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3 text-sm text-gray-100">
-              <Funnel className="h-6 w-6" />
-            </span>
-            <select
-              id="filter"
-              name="filter"
-              onChange={(e) => {
-                setCurrentFilter(e.target.value as Filter);
-                router.push({
-                  pathname,
-                  query: searchParams.userId
-                    ? { userId: searchParams.userId }
-                    : {},
-                });
-              }}
-              value={currentFilter}
-              className="rounded-r-only"
+      ListHeaderComponent={
+        <>
+          <View className="flex flex-col justify-between lg:flex-row lg:items-end">
+            <Header
+              subtext={
+                pathname.startsWith('/profile') ? (
+                  <Link href={`/profile`} className="hover:underline">
+                    <ThemedText>{currentUser?.displayName}</ThemedText>
+                  </Link>
+                ) : searchParams.userId ? (
+                  <Link href={`/users/${user?.id}`} className="hover:underline">
+                    <ThemedText>{user?.displayName}</ThemedText>
+                  </Link>
+                ) : (
+                  ''
+                )
+              }
             >
-              <option value="all">
-                {intl.formatMessage(globalMessages.all)}
-              </option>
-              <option value="pending">
-                {intl.formatMessage(globalMessages.pending)}
-              </option>
-              <option value="approved">
-                {intl.formatMessage(globalMessages.approved)}
-              </option>
-              <option value="completed">
-                {intl.formatMessage(globalMessages.completed)}
-              </option>
-              <option value="processing">
-                {intl.formatMessage(globalMessages.processing)}
-              </option>
-              <option value="failed">
-                {intl.formatMessage(globalMessages.failed)}
-              </option>
-              <option value="available">
-                {intl.formatMessage(globalMessages.available)}
-              </option>
-              <option value="unavailable">
-                {intl.formatMessage(globalMessages.unavailable)}
-              </option>
-              <option value="deleted">
-                {intl.formatMessage(globalMessages.deleted)}
-              </option>
-            </select>
-          </div>
-          <div className="mb-2 flex flex-grow sm:mb-0 lg:flex-grow-0">
-            <span className="inline-flex cursor-default items-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3 text-gray-100 sm:text-sm">
-              <BarsArrowDown className="h-6 w-6" />
-            </span>
-            <select
-              id="sort"
-              name="sort"
-              onChange={(e) => {
-                setCurrentSort(e.target.value as Sort);
-                router.push({
-                  pathname,
-                  query: searchParams.userId
-                    ? { userId: searchParams.userId }
-                    : {},
-                });
-              }}
-              value={currentSort}
-              className="rounded-r-only"
-            >
-              <option value="added">
-                {intl.formatMessage(messages.sortAdded)}
-              </option>
-              <option value="modified">
-                {intl.formatMessage(messages.sortModified)}
-              </option>
-            </select>
-          </div>
-        </div> */}
-      </View>
-      {data?.results.map((request) => {
-        return (
-          <TVFocusGuideView autoFocus key={`request-list-${request.id}`}>
-            <View className="px-2 pb-2">
-              {/* <RequestItem
-                request={request}
-                revalidateList={() => revalidate()}
-                radarrData={radarrData}
-                sonarrData={sonarrData}
-              /> */}
-              <RequestCard request={request} canExpand />
-            </View>
-          </TVFocusGuideView>
-        );
-      })}
-
-      {data?.results.length === 0 && (
-        <View className="flex w-full flex-col items-center justify-center py-24 text-white">
-          <ThemedText className="text-2xl text-gray-400">
-            {intl.formatMessage(globalMessages.noresults)}
-          </ThemedText>
-          {currentFilter !== Filter.ALL && (
-            <View className="mt-4">
-              <Button onClick={() => setCurrentFilter(Filter.ALL)}>
-                {intl.formatMessage(messages.showallrequests)}
-              </Button>
-            </View>
-          )}
-        </View>
-      )}
-      {/* <div className="actions">
-        <nav
-          className="mb-3 flex flex-col items-center space-y-3 sm:flex-row sm:space-y-0"
-          aria-label="Pagination"
-        >
-          <div className="hidden lg:flex lg:flex-1">
-            <p className="text-sm">
-              {data.results.length > 0 &&
-                intl.formatMessage(globalMessages.showingresults, {
-                  from: pageIndex * currentPageSize + 1,
-                  to:
-                    data.results.length < currentPageSize
-                      ? pageIndex * currentPageSize + data.results.length
-                      : (pageIndex + 1) * currentPageSize,
-                  total: data.pageInfo.results,
-                  strong: (msg: React.ReactNode) => (
-                    <span className="font-medium">{msg}</span>
-                  ),
-                })}
-            </p>
-          </div>
-          <div className="flex justify-center sm:flex-1 sm:justify-start lg:justify-center">
-            <span className="-mt-3 items-center truncate text-sm sm:mt-0">
-              {intl.formatMessage(globalMessages.resultsperpage, {
-                pageSize: (
-                  <select
-                    id="pageSize"
-                    name="pageSize"
-                    onChange={(e) => {
-                      setCurrentPageSize(Number(e.target.value));
-                      router
-                        .push(
-                          pathname,
-                          searchParams.userId
-                            ? { userId: searchParams.userId.toString() }
-                            : {},
-                        )
-                        // .then(() => window.scrollTo(0, 0));
+              {intl.formatMessage(messages.requests)}
+            </Header>
+            <View className="mx-2 flex flex-col sm:flex-row lg:mb-4 lg:flex-1">
+              {hasMediaTypeFilter && (
+                <View className="mb-2 flex flex-row sm:mb-0 sm:mr-2 sm:flex-1">
+                  <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
+                    <CircleStack color="#f3f4f6" width={24} height={24} />
+                  </View>
+                  <View className="flex-1">
+                    <SimpleSelect
+                      data={[
+                        {
+                          label: intl.formatMessage(globalMessages.all),
+                          value: 'all',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.movies),
+                          value: 'movie',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.tvshows),
+                          value: 'tv',
+                        },
+                      ]}
+                      value={currentMediaType}
+                      onChange={(item) =>
+                        setCurrentMediaType(item.value as MediaType)
+                      }
+                      style={selectStyle}
+                    />
+                  </View>
+                </View>
+              )}
+              <View className="mb-2 flex flex-row sm:mb-0 sm:mr-2 sm:flex-1">
+                <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
+                  <Funnel color="#f3f4f6" width={24} height={24} />
+                </View>
+                <View className="flex-1">
+                  <SimpleSelect
+                    data={[
+                      {
+                        label: intl.formatMessage(globalMessages.all),
+                        value: 'all',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.pending),
+                        value: 'pending',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.approved),
+                        value: 'approved',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.completed),
+                        value: 'completed',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.processing),
+                        value: 'processing',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.failed),
+                        value: 'failed',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.available),
+                        value: 'available',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.unavailable),
+                        value: 'unavailable',
+                      },
+                      {
+                        label: intl.formatMessage(globalMessages.deleted),
+                        value: 'deleted',
+                      },
+                    ]}
+                    value={currentFilter}
+                    onChange={(item) => setCurrentFilter(item.value as Filter)}
+                    style={selectStyle}
+                  />
+                </View>
+              </View>
+              <View className="mb-2 flex flex-row sm:mb-0 sm:flex-1">
+                <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
+                  <Bars3BottomLeft color="#f3f4f6" width={24} height={24} />
+                </View>
+                <View className="flex-1">
+                  <SimpleSelect
+                    data={[
+                      {
+                        label: intl.formatMessage(messages.sortAdded),
+                        value: 'added',
+                      },
+                      {
+                        label: intl.formatMessage(messages.sortModified),
+                        value: 'modified',
+                      },
+                    ]}
+                    value={currentSort}
+                    onChange={(item) => setCurrentSort(item.value as Sort)}
+                    style={{ borderRadius: 0, borderRightWidth: 0 }}
+                  />
+                </View>
+                <Tooltip content={intl.formatMessage(messages.sortDirection)}>
+                  <Button
+                    forceClassName="items-center justify-center rounded-r-md border border-gray-500 bg-gray-800 px-3"
+                    onClick={() =>
+                      setCurrentSortDirection(
+                        currentSortDirection === 'asc' ? 'desc' : 'asc'
+                      )
+                    }
+                    pressableProps={{
+                      accessibilityLabel: intl.formatMessage(
+                        messages.sortDirection
+                      ),
                     }}
-                    value={currentPageSize}
-                    className="short inline"
                   >
-                    <option value="5">5</option>
-                    <option value="10">10</option>
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                  </select>
-                ),
-              })}
-            </span>
-          </div>
-          <View className="flex flex-row flex-auto justify-center space-x-2 sm:flex-1 sm:justify-end">
-            <Button
-              disabled={!hasPrevPage}
-              onClick={() => updateQueryParams('page', (page - 1).toString())}
-            >
-              <ChevronLeft />
-              <ThemedText>{intl.formatMessage(globalMessages.previous)}</ThemedText>
-            </Button>
-            <Button
-              disabled={!hasNextPage}
-              onClick={() => updateQueryParams('page', (page + 1).toString())}
-            >
-              <ThemedText>{intl.formatMessage(globalMessages.next)}</ThemedText>
-              <ChevronRight />
-            </Button>
+                    {currentSortDirection === 'asc' ? (
+                      <ArrowUp color="#6b7280" width={24} height={24} />
+                    ) : (
+                      <ArrowDown color="#6b7280" width={24} height={24} />
+                    )}
+                  </Button>
+                </Tooltip>
+              </View>
+            </View>
           </View>
-        </nav>
-      </div> */}
-    </ScrollView>
+
+          {serviceErrors &&
+            (serviceErrors.radarr.length > 0 ||
+              serviceErrors.sonarr.length > 0) &&
+            (hasPermission(Permission.MANAGE_REQUESTS) ||
+              hasPermission(Permission.REQUEST_ADVANCED)) && (
+              // `service-error-banner` from the web globals.css
+              <View className="mx-2 mt-2 flex flex-row items-center gap-2 rounded-md border border-yellow-500 bg-yellow-500/20 px-3 py-2">
+                <ExclamationTriangle color="#fef08a" width={20} height={20} />
+                <ThemedText className="flex-shrink text-sm text-yellow-200">
+                  {intl.formatMessage(messages.unableToConnect, {
+                    services: [
+                      ...serviceErrors.radarr.map((s) => s.name),
+                      ...serviceErrors.sonarr.map((s) => s.name),
+                    ].join(', '),
+                  })}
+                </ThemedText>
+              </View>
+            )}
+        </>
+      }
+      data={requests}
+      keyExtractor={(request) => `request-list-${request.id}`}
+      renderItem={({ item: request }) => (
+        <TVFocusGuideView autoFocus>
+          <View className="px-2 pt-4">
+            <RequestItem
+              request={request}
+              revalidateList={() => revalidate()}
+            />
+          </View>
+        </TVFocusGuideView>
+      )}
+      ListEmptyComponent={
+        data ? (
+          <View className="mt-4 flex w-full flex-col items-center justify-center py-24 text-white">
+            <ThemedText className="text-2xl text-gray-400">
+              {intl.formatMessage(globalMessages.noresults)}
+            </ThemedText>
+            {(currentFilter !== Filter.ALL ||
+              currentMediaType !== Filter.ALL) && (
+              <View className="mt-4">
+                <Button
+                  buttonType="primary"
+                  onClick={() => {
+                    setCurrentFilter(Filter.ALL);
+                    setCurrentMediaType(Filter.ALL);
+                  }}
+                >
+                  {intl.formatMessage(messages.showallrequests)}
+                </Button>
+              </View>
+            )}
+          </View>
+        ) : undefined
+      }
+      // Replaces the web pagination (previous/next buttons and page size):
+      // the next page loads when the end of the list gets close
+      onEndReached={() => {
+        if (!isLoadingMore && !isReachingEnd && !error) {
+          setSize(size + 1);
+        }
+      }}
+      onEndReachedThreshold={0.8}
+      ListFooterComponent={
+        isLoadingMore ? (
+          <View className="py-4">
+            <LoadingSpinner />
+          </View>
+        ) : undefined
+      }
+    />
   );
 };
 
