@@ -6,6 +6,7 @@ export type ButtonProps = TextProps & {
   onClick: () => void;
   forceClassName?: string;
   buttonType?: ButtonType;
+  buttonSize?: 'default' | 'lg' | 'md' | 'sm';
   pressableProps?: React.ComponentProps<typeof Pressable>;
 };
 
@@ -16,11 +17,12 @@ export default function Button({
   forceClassName,
   children,
   buttonType = 'primary',
+  buttonSize = 'default',
   pressableProps,
   ...rest
 }: ButtonProps) {
   const baseClassName =
-    'self-start whitespace-nowrap rounded-md px-4 py-2 text-sm leading-5 transition duration-150 ease-in-out disabled:opacity-50';
+    'self-start whitespace-nowrap rounded-md leading-5 transition duration-150 ease-in-out disabled:opacity-50';
   const typeClassNames = {
     primary:
       'border border-indigo-500 bg-indigo-600/80 text-white hover:border-indigo-500 hover:bg-indigo-600/100 focus:border-indigo-200 focus:ring-indigo focus:outline-none active:border-indigo-700 active:bg-opacity-100',
@@ -31,9 +33,15 @@ export default function Button({
     ghost:
       'border border-gray-600 bg-gray-800/80 text-white hover:border-gray-200 focus:border-gray-100 focus:ring-indigo active:border-gray-100',
   };
+  const sizeClassNames = {
+    sm: 'px-2.5 py-1.5 text-xs',
+    lg: 'px-6 py-3 text-base',
+    md: 'px-4 py-2 text-sm',
+    default: 'px-4 py-2 text-sm',
+  };
   const buttonClassName =
     forceClassName ||
-    `${baseClassName} ${typeClassNames[buttonType]} ${className}`;
+    `${baseClassName} ${typeClassNames[buttonType]} ${sizeClassNames[buttonSize]} ${className}`;
 
   const hasTextWeightClass = className
     ?.trim()

@@ -49,7 +49,8 @@ const Slider = ({
             </View>
           ) : undefined
         }
-        contentContainerClassName="px-2"
+        className="-my-2"
+        contentContainerClassName="px-2 py-2"
         initialNumToRender={5}
         maxToRenderPerBatch={3}
         windowSize={5}

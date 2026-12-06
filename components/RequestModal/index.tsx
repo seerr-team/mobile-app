@@ -29,12 +29,17 @@ const RequestModal = ({
 }: RequestModalProps) => {
   // force remount on each open to reset internal state
   const [prevShow, setPrevShow] = useState(show);
-  const [openCount, setOpenCount] = useState(0);
+  const [openCount, setOpenCount] = useState(show ? 1 : 0);
   if (show !== prevShow) {
     setPrevShow(show);
     if (show) {
       setOpenCount((count) => count + 1);
     }
+  }
+
+  // don't mount (and fetch) a modal never shown
+  if (!openCount) {
+    return null;
   }
 
   return type === 'movie' ? (
