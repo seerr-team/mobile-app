@@ -3,6 +3,7 @@ import RTAudRotten from '@app/assets/services/rt_aud_rotten.png';
 import RTFresh from '@app/assets/services/rt_fresh.png';
 import RTRotten from '@app/assets/services/rt_rotten.png';
 import TmdbLogo from '@app/assets/services/tmdb_logo.png';
+import BlocklistModal from '@app/components/BlocklistModal';
 import Badge from '@app/components/Common/Badge';
 import Button from '@app/components/Common/Button';
 import CachedImage from '@app/components/Common/CachedImage';
@@ -32,10 +33,11 @@ import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
 // import { Disclosure, Transition } from '@headlessui/react';
 import {
-  Film,
   // ArrowRightCircle,
   // Cog,
   // ExclamationTriangle,
+  EyeSlash,
+  Film,
   MinusCircle,
   Play,
   Star,
@@ -70,7 +72,7 @@ import { countries } from 'country-flag-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import useSWR from 'swr';
@@ -91,9 +93,9 @@ const TvDetails = () => {
   // const [showIssueModal, setShowIssueModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [toggleWatchlist, setToggleWatchlist] = useState<boolean>(true);
-  // const [isBlocklistUpdating, setIsBlocklistUpdating] =
-  //   useState<boolean>(false);
-  // const [showBlocklistModal, setShowBlocklistModal] = useState(false);
+  const [isBlocklistUpdating, setIsBlocklistUpdating] =
+    useState<boolean>(false);
+  const [showBlocklistModal, setShowBlocklistModal] = useState(false);
   const { addToast } = useToasts();
 
   const {
@@ -129,6 +131,11 @@ const TvDetails = () => {
   //     });
   //   }
   // }, [router, router.query.manage]);
+
+  const closeBlocklistModal = useCallback(
+    () => setShowBlocklistModal(false),
+    []
+  );
 
   useEffect(() => {
     setToggleWatchlist(!data?.onUserWatchlist);
@@ -406,6 +413,62 @@ const TvDetails = () => {
     }
   };
 
+  const onClickHideItemBtn = async (): Promise<void> => {
+    setIsBlocklistUpdating(true);
+
+    try {
+      const res = await axios.post(serverUrl + '/api/v1/blocklist', {
+        tmdbId: data?.id,
+        mediaType: 'tv',
+        title: data?.name,
+        user: user?.id,
+      });
+
+      if (res.status === 201) {
+        addToast(
+          <ThemedText>
+            {intl.formatMessage(globalMessages.blocklistSuccess, {
+              title: data?.name,
+              strong: (msg: React.ReactNode) => (
+                <ThemedText className="font-bold">{msg}</ThemedText>
+              ),
+            })}
+          </ThemedText>,
+          { appearance: 'success', autoDismiss: true }
+        );
+
+        revalidate();
+      }
+    } catch (e) {
+      if (e?.response?.status === 412) {
+        addToast(
+          <ThemedText>
+            {intl.formatMessage(globalMessages.blocklistDuplicateError, {
+              title: data?.name,
+              strong: (msg: React.ReactNode) => (
+                <ThemedText className="font-bold">{msg}</ThemedText>
+              ),
+            })}
+          </ThemedText>,
+          { appearance: 'info', autoDismiss: true }
+        );
+      } else {
+        addToast(intl.formatMessage(globalMessages.blocklistError), {
+          appearance: 'error',
+          autoDismiss: true,
+        });
+      }
+    }
+
+    setIsBlocklistUpdating(false);
+    closeBlocklistModal();
+  };
+
+  const showHideButton =
+    hasPermission([Permission.MANAGE_BLOCKLIST], {
+      type: 'or',
+    }) && settings.currentSettings.hideBlocklisted !== undefined;
+
   const TextLinkType = Platform.isTV ? ThemedText : Link;
 
   return (
@@ -443,14 +506,14 @@ const TvDetails = () => {
           />
         </View>
       )}
-      {/* <BlocklistModal
+      <BlocklistModal
         tmdbId={data.id}
         type="tv"
         show={showBlocklistModal}
         onCancel={closeBlocklistModal}
         onComplete={onClickHideItemBtn}
         isUpdating={isBlocklistUpdating}
-      /> */}
+      />
       {/* <IssueModal
         onCancel={() => setShowIssueModal(false)}
         show={showIssueModal}
@@ -551,7 +614,7 @@ const TvDetails = () => {
           </View>
         </View>
         <View className="media-actions flex flex-row justify-stretch gap-4">
-          {/* {showHideButton &&
+          {showHideButton &&
             data?.mediaInfo?.status !== MediaStatus.PROCESSING &&
             data?.mediaInfo?.status !== MediaStatus.AVAILABLE &&
             data?.mediaInfo?.status !== MediaStatus.PARTIALLY_AVAILABLE &&
@@ -562,14 +625,14 @@ const TvDetails = () => {
               >
                 <Button
                   buttonType={'ghost'}
-                  className="z-40 mr-2"
+                  className="z-40"
                   buttonSize={'md'}
                   onClick={() => setShowBlocklistModal(true)}
                 >
-                  <EyeSlashIcon className={'h-3'} />
+                  <EyeSlash color="#ffffff" />
                 </Button>
               </Tooltip>
-            )} */}
+            )}
           {data?.mediaInfo?.status !== MediaStatus.BLOCKLISTED &&
             user?.userType !== UserType.PLEX && (
               <>

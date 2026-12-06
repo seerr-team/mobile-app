@@ -20,22 +20,6 @@ This project contains the source code of the Seerr mobile app. This app is built
   </a>
 </p>
 
-## Current Features
-
-The complete list of features is available in the main [Seerr repository](https://github.com/seerr-team/seerr?tab=readme-ov-file#current-features).
-The mobile app offers almost all the features of the web app, with some additional features and improvements:
-
-- [x] i18n support
-- [x] More settings in advanced request modal
-- [x] TV shows seasons details
-- [x] Add movie collections
-- [x] Jellyfin Quick Connect
-- [x] Support for Plex
-- [x] Support for iOS
-- [x] Support for TV devices
-- [ ] Filters in discover pages
-- [ ] Block media from the app
-
 ## Preview
 
 <table>

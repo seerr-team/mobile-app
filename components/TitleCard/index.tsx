@@ -1,14 +1,15 @@
-// import BlocklistModal from '@app/components/BlocklistModal';
+import BlocklistModal from '@app/components/BlocklistModal';
 import Button from '@app/components/Common/Button';
 import CachedImage from '@app/components/Common/CachedImage';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import StatusBadgeMini from '@app/components/Common/StatusBadgeMini';
 import ThemedText from '@app/components/Common/ThemedText';
-// import Tooltip from '@app/components/Common/Tooltip';
+import Tooltip from '@app/components/Common/Tooltip';
 import RequestModal from '@app/components/RequestModal';
 import ErrorCard from '@app/components/TitleCard/ErrorCard';
 import Placeholder from '@app/components/TitleCard/Placeholder';
 import useServerUrl from '@app/hooks/useServerUrl';
+import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
@@ -16,8 +17,8 @@ import globalMessages from '@app/utils/globalMessages';
 import { withProperties } from '@app/utils/typeHelpers';
 import {
   ArrowDownTray,
-  // Eye,
-  // EyeSlash,
+  Eye,
+  EyeSlash,
   MinusCircle,
   Star,
 } from '@nandorojo/heroicons/24/outline';
@@ -26,9 +27,9 @@ import type { Watchlist } from '@server/entity/Watchlist';
 import type { MediaType } from '@server/models/Search';
 import axios from 'axios';
 import { Link, router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View, type ViewInstance } from 'react-native';
 import { mutate } from 'swr';
 
 interface TitleCardProps {
@@ -66,6 +67,7 @@ const TitleCard = ({
   mutateParent,
 }: TitleCardProps) => {
   const serverUrl = useServerUrl();
+  const settings = useSettings();
   const intl = useIntl();
   const { user, hasPermission } = useUser();
   const [isUpdating, setIsUpdating] = useState(false);
@@ -75,8 +77,8 @@ const TitleCard = ({
   const { addToast } = useToasts();
   const [toggleWatchlist, setToggleWatchlist] =
     useState<boolean>(!isAddedToWatchlist);
-  // const [showBlocklistModal, setShowBlocklistModal] = useState(false);
-  // const cardRef = useRef<View>(null);
+  const [showBlocklistModal, setShowBlocklistModal] = useState(false);
+  const cardRef = useRef<ViewInstance>(null);
 
   if (year) {
     year = year.slice(0, 4);
@@ -110,10 +112,10 @@ const TitleCard = ({
     []
   );
 
-  // const closeBlocklistModal = useCallback(
-  //   () => setShowBlocklistModal(false),
-  //   []
-  // );
+  const closeBlocklistModal = useCallback(
+    () => setShowBlocklistModal(false),
+    []
+  );
 
   const onClickWatchlistBtn = async (): Promise<void> => {
     setIsUpdating(true);
@@ -186,144 +188,144 @@ const TitleCard = ({
     }
   };
 
-  // const onClickHideItemBtn = async (): Promise<void> => {
-  //   setIsUpdating(true);
-  //   const topNode = cardRef.current;
+  const onClickHideItemBtn = async (): Promise<void> => {
+    setIsUpdating(true);
+    const topNode = cardRef.current;
 
-  //   if (topNode) {
-  //     try {
-  //       if (mediaType === 'collection') {
-  //         await axios.post(`${serverUrl}/api/v1/blocklist/collection/${id}`);
-  //       } else {
-  //         await axios.post(serverUrl + '/api/v1/blocklist', {
-  //           tmdbId: id,
-  //           mediaType,
-  //           title,
-  //           user: user?.id,
-  //         });
-  //       }
-  //       addToast(
-  //         <ThemedText>
-  //           {intl.formatMessage(globalMessages.blocklistSuccess, {
-  //             title,
-  //             strong: (msg: React.ReactNode) => (
-  //               <ThemedText className="font-bold">{msg}</ThemedText>
-  //             ),
-  //           })}
-  //         </ThemedText>,
-  //         { appearance: 'success', autoDismiss: true }
-  //       );
-  //       setCurrentStatus(MediaStatus.BLOCKLISTED);
-  //       if (mutateParent) {
-  //         mutateParent();
-  //       }
-  //     } catch (e) {
-  //       if (e?.response?.status === 412) {
-  //         addToast(
-  //           <ThemedText>
-  //             {intl.formatMessage(globalMessages.blocklistDuplicateError, {
-  //               title,
-  //               strong: (msg: React.ReactNode) => (
-  //                 <ThemedText className="font-bold">{msg}</ThemedText>
-  //               ),
-  //             })}
-  //           </ThemedText>,
-  //           { appearance: 'info', autoDismiss: true }
-  //         );
-  //       } else {
-  //         addToast(intl.formatMessage(globalMessages.blocklistError), {
-  //           appearance: 'error',
-  //           autoDismiss: true,
-  //         });
-  //       }
-  //     }
+    if (topNode) {
+      try {
+        if (mediaType === 'collection') {
+          await axios.post(`${serverUrl}/api/v1/blocklist/collection/${id}`);
+        } else {
+          await axios.post(serverUrl + '/api/v1/blocklist', {
+            tmdbId: id,
+            mediaType,
+            title,
+            user: user?.id,
+          });
+        }
+        addToast(
+          <ThemedText>
+            {intl.formatMessage(globalMessages.blocklistSuccess, {
+              title,
+              strong: (msg: React.ReactNode) => (
+                <ThemedText className="font-bold">{msg}</ThemedText>
+              ),
+            })}
+          </ThemedText>,
+          { appearance: 'success', autoDismiss: true }
+        );
+        setCurrentStatus(MediaStatus.BLOCKLISTED);
+        if (mutateParent) {
+          mutateParent();
+        }
+      } catch (e) {
+        if (e?.response?.status === 412) {
+          addToast(
+            <ThemedText>
+              {intl.formatMessage(globalMessages.blocklistDuplicateError, {
+                title,
+                strong: (msg: React.ReactNode) => (
+                  <ThemedText className="font-bold">{msg}</ThemedText>
+                ),
+              })}
+            </ThemedText>,
+            { appearance: 'info', autoDismiss: true }
+          );
+        } else {
+          addToast(intl.formatMessage(globalMessages.blocklistError), {
+            appearance: 'error',
+            autoDismiss: true,
+          });
+        }
+      }
 
-  //     setIsUpdating(false);
-  //     closeBlocklistModal();
-  //   } else {
-  //     addToast(intl.formatMessage(globalMessages.blocklistError), {
-  //       appearance: 'error',
-  //       autoDismiss: true,
-  //     });
-  //   }
-  // };
+      setIsUpdating(false);
+      closeBlocklistModal();
+    } else {
+      addToast(intl.formatMessage(globalMessages.blocklistError), {
+        appearance: 'error',
+        autoDismiss: true,
+      });
+    }
+  };
 
-  // const onClickShowBlocklistBtn = async (): Promise<void> => {
-  //   setIsUpdating(true);
-  //   const topNode = cardRef.current;
+  const onClickShowBlocklistBtn = async (): Promise<void> => {
+    setIsUpdating(true);
+    const topNode = cardRef.current;
 
-  //   if (topNode) {
-  //     try {
-  //       if (mediaType === 'collection') {
-  //         const res = await axios.delete(
-  //           `${serverUrl}/api/v1/blocklist/collection/${id}`
-  //         );
+    if (topNode) {
+      try {
+        if (mediaType === 'collection') {
+          const res = await axios.delete(
+            `${serverUrl}/api/v1/blocklist/collection/${id}`
+          );
 
-  //         if (res.status === 204) {
-  //           addToast(
-  //             <ThemedText>
-  //               {intl.formatMessage(globalMessages.removeFromBlocklistSuccess, {
-  //                 title,
-  //                 strong: (msg: React.ReactNode) => (
-  //                   <ThemedText className="font-bold">{msg}</ThemedText>
-  //                 ),
-  //               })}
-  //             </ThemedText>,
-  //             { appearance: 'success', autoDismiss: true }
-  //           );
-  //           setCurrentStatus(MediaStatus.UNKNOWN);
-  //           if (mutateParent) {
-  //             mutateParent();
-  //           }
-  //         } else {
-  //           addToast(intl.formatMessage(globalMessages.blocklistError), {
-  //             appearance: 'error',
-  //             autoDismiss: true,
-  //           });
-  //         }
-  //       } else {
-  //         const res = await axios.delete(
-  //           `${serverUrl}/api/v1/blocklist/${id}?mediaType=${mediaType}`
-  //         );
+          if (res.status === 204) {
+            addToast(
+              <ThemedText>
+                {intl.formatMessage(globalMessages.removeFromBlocklistSuccess, {
+                  title,
+                  strong: (msg: React.ReactNode) => (
+                    <ThemedText className="font-bold">{msg}</ThemedText>
+                  ),
+                })}
+              </ThemedText>,
+              { appearance: 'success', autoDismiss: true }
+            );
+            setCurrentStatus(MediaStatus.UNKNOWN);
+            if (mutateParent) {
+              mutateParent();
+            }
+          } else {
+            addToast(intl.formatMessage(globalMessages.blocklistError), {
+              appearance: 'error',
+              autoDismiss: true,
+            });
+          }
+        } else {
+          const res = await axios.delete(
+            `${serverUrl}/api/v1/blocklist/${id}?mediaType=${mediaType}`
+          );
 
-  //         if (res.status === 204) {
-  //           addToast(
-  //             <ThemedText>
-  //               {intl.formatMessage(globalMessages.removeFromBlocklistSuccess, {
-  //                 title,
-  //                 strong: (msg: React.ReactNode) => (
-  //                   <ThemedText className="font-bold">{msg}</ThemedText>
-  //                 ),
-  //               })}
-  //             </ThemedText>,
-  //             { appearance: 'success', autoDismiss: true }
-  //           );
-  //           setCurrentStatus(MediaStatus.UNKNOWN);
-  //           if (mutateParent) {
-  //             mutateParent();
-  //           }
-  //         } else {
-  //           addToast(intl.formatMessage(globalMessages.blocklistError), {
-  //             appearance: 'error',
-  //             autoDismiss: true,
-  //           });
-  //         }
-  //       }
-  //     } catch {
-  //       addToast(intl.formatMessage(globalMessages.blocklistError), {
-  //         appearance: 'error',
-  //         autoDismiss: true,
-  //       });
-  //     }
-  //   } else {
-  //     addToast(intl.formatMessage(globalMessages.blocklistError), {
-  //       appearance: 'error',
-  //       autoDismiss: true,
-  //     });
-  //   }
+          if (res.status === 204) {
+            addToast(
+              <ThemedText>
+                {intl.formatMessage(globalMessages.removeFromBlocklistSuccess, {
+                  title,
+                  strong: (msg: React.ReactNode) => (
+                    <ThemedText className="font-bold">{msg}</ThemedText>
+                  ),
+                })}
+              </ThemedText>,
+              { appearance: 'success', autoDismiss: true }
+            );
+            setCurrentStatus(MediaStatus.UNKNOWN);
+            if (mutateParent) {
+              mutateParent();
+            }
+          } else {
+            addToast(intl.formatMessage(globalMessages.blocklistError), {
+              appearance: 'error',
+              autoDismiss: true,
+            });
+          }
+        }
+      } catch {
+        addToast(intl.formatMessage(globalMessages.blocklistError), {
+          appearance: 'error',
+          autoDismiss: true,
+        });
+      }
+    } else {
+      addToast(intl.formatMessage(globalMessages.blocklistError), {
+        appearance: 'error',
+        autoDismiss: true,
+      });
+    }
 
-  //   setIsUpdating(false);
-  // };
+    setIsUpdating(false);
+  };
 
   const closeModal = useCallback(() => setShowRequestModal(false), []);
 
@@ -340,9 +342,13 @@ const TitleCard = ({
       { type: 'or' }
     );
 
-  // const showHideButton = hasPermission([Permission.MANAGE_BLOCKLIST], {
-  //   type: 'or',
-  // });
+  const showHideButton =
+    hasPermission([Permission.MANAGE_BLOCKLIST], {
+      type: 'or',
+    }) &&
+    (mediaType === 'collection'
+      ? settings.currentSettings.plexClientIdentifier !== undefined
+      : settings.currentSettings.hideBlocklisted !== undefined);
 
   const mediaUrl =
     mediaType === 'movie'
@@ -356,7 +362,7 @@ const TitleCard = ({
       className={canExpand ? 'w-full' : ''}
       style={!canExpand ? { width: 150 } : {}}
       data-testid="title-card"
-      // ref={cardRef}
+      ref={cardRef}
     >
       <RequestModal
         tmdbId={id}
@@ -372,7 +378,7 @@ const TitleCard = ({
         onUpdating={requestUpdating}
         onCancel={closeModal}
       />
-      {/* <BlocklistModal
+      <BlocklistModal
         tmdbId={id}
         type={
           mediaType === 'movie'
@@ -385,7 +391,7 @@ const TitleCard = ({
         onCancel={closeBlocklistModal}
         onComplete={onClickHideItemBtn}
         isUpdating={isUpdating}
-      /> */}
+      />
       <Pressable
         className={`relative overflow-hidden rounded-xl border bg-gray-800 transition duration-300 focus:border-indigo-500 ${
           showDetail
@@ -465,7 +471,7 @@ const TitleCard = ({
                         <MinusCircle width={12} height={12} color="#e5e7eb" />
                       </Button>
                     ))}
-                  {/* {showHideButton &&
+                  {showHideButton &&
                     currentStatus !== MediaStatus.PROCESSING &&
                     currentStatus !== MediaStatus.AVAILABLE &&
                     currentStatus !== MediaStatus.PARTIALLY_AVAILABLE &&
@@ -478,10 +484,11 @@ const TitleCard = ({
                       >
                         <EyeSlash width={12} height={12} color="#ffffff" />
                       </Button>
-                    )} */}
+                    )}
                 </View>
               )}
-            {/* {showDetail &&
+            {showDetail &&
+              !Platform.isTV &&
               showHideButton &&
               currentStatus == MediaStatus.BLOCKLISTED && (
                 <Tooltip
@@ -498,7 +505,7 @@ const TitleCard = ({
                     <Eye width={12} height={12} color="#ffffff" />
                   </Button>
                 </Tooltip>
-              )} */}
+              )}
             {currentStatus && currentStatus !== MediaStatus.UNKNOWN && (
               <View className="flex flex-col items-center gap-1">
                 <View className="pointer-events-none z-40 flex">
