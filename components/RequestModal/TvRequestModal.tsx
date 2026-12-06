@@ -6,6 +6,7 @@ import ThemedText from '@app/components/Common/ThemedText';
 import type { RequestOverrides } from '@app/components/RequestModal/AdvancedRequester';
 import AdvancedRequester from '@app/components/RequestModal/AdvancedRequester';
 import QuotaDisplay from '@app/components/RequestModal/QuotaDisplay';
+import SearchByNameModal from '@app/components/RequestModal/SearchByNameModal';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
@@ -66,8 +67,7 @@ const TvRequestModal = ({
   }>({
     show: true,
   });
-  // const [tvdbId, setTvdbId] = useState<number | undefined>(undefined);
-  const tvdbId = undefined;
+  const [tvdbId, setTvdbId] = useState<number | undefined>(undefined);
   const { data: quota } = useSWR<QuotaResponse>(
     user &&
       (!requestOverrides?.user?.id || hasPermission(Permission.MANAGE_USERS))
@@ -87,6 +87,7 @@ const TvRequestModal = ({
 
     if (onUpdating) {
       onUpdating(true);
+      mutate(serverUrl + '/api/v1/request/count');
     }
 
     try {
@@ -163,6 +164,7 @@ const TvRequestModal = ({
 
     if (onUpdating) {
       onUpdating(true);
+      mutate(serverUrl + '/api/v1/request/count');
     }
 
     try {
@@ -230,7 +232,7 @@ const TvRequestModal = ({
       (season) => season.episodeCount !== 0
     );
     if (!settings.currentSettings.enableSpecialEpisodes) {
-      allSeasons = allSeasons.filter((season) => season.seasonNumber !== 0);
+      allSeasons = allSeasons.filter((season) => season.seasonNumber > 0);
     }
     return allSeasons.map((season) => season.seasonNumber);
   };
@@ -344,7 +346,12 @@ const TvRequestModal = ({
       ).length > 0
     ) {
       data.mediaInfo.requests
-        .filter((request) => request.is4k === is4k)
+        .filter(
+          (request) =>
+            request.is4k === is4k &&
+            request.status !== MediaRequestStatus.DECLINED &&
+            request.status !== MediaRequestStatus.COMPLETED
+        )
         .forEach((request) => {
           if (!seasonRequest) {
             seasonRequest = request.seasons.find(
@@ -361,10 +368,21 @@ const TvRequestModal = ({
 
   const isOwner = editRequest && editRequest.requestedBy.id === user?.id;
 
-  return data &&
-    !error &&
-    !data.externalIds.tvdbId &&
-    searchModal.show ? null : ( // /> //   backdrop={`https://image.tmdb.org/t/p/w1920_and_h800_multi_faces/${data?.backdropPath}`} //   tmdbId={tmdbId} //   modalSubTitle={data.name} //   )} //     is4k ? messages.requestseries4ktitle : messages.requestseriestitle //   modalTitle={intl.formatMessage( //   onCancel={onCancel} //   closeModal={() => setSearchModal({ show: false })} //   setTvdbId={setTvdbId} //   tvdbId={tvdbId} // <SearchByNameModal
+  return data && !error && !data.externalIds.tvdbId && searchModal.show ? (
+    <SearchByNameModal
+      show={show}
+      tvdbId={tvdbId}
+      setTvdbId={setTvdbId}
+      closeModal={() => setSearchModal({ show: false })}
+      onCancel={onCancel}
+      modalTitle={intl.formatMessage(
+        is4k ? messages.requestseries4ktitle : messages.requestseriestitle
+      )}
+      modalSubTitle={data.name}
+      tmdbId={tmdbId}
+      backdrop={`https://image.tmdb.org/t/p/w1920_and_h800_multi_faces/${data?.backdropPath}`}
+    />
+  ) : (
     <Modal
       show={show}
       loading={!data && !error}

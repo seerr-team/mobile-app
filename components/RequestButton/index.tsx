@@ -85,7 +85,7 @@ const RequestButton = ({
 
     if (response) {
       onUpdate();
-      mutate('/api/v1/request/count');
+      mutate(serverUrl + '/api/v1/request/count');
     }
   };
 
@@ -104,7 +104,7 @@ const RequestButton = ({
     );
 
     onUpdate();
-    mutate('/api/v1/request/count');
+    mutate(serverUrl + '/api/v1/request/count');
   };
 
   const buttons: ButtonOption[] = [];
