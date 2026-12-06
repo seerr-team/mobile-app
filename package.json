@@ -1,7 +1,7 @@
 {
   "name": "seerr-expo",
   "main": "expo-router/entry",
-  "version": "0.11.3",
+  "version": "0.12.0",
   "scripts": {
     "prebuild:android": "EXPO_TV=1 expo prebuild --clean --platform android",
     "prebuild:ios": "EXPO_TV=0 expo prebuild --clean --platform ios",
