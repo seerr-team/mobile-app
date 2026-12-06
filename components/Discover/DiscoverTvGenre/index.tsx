@@ -1,0 +1,56 @@
+import Header from '@app/components/Common/Header';
+import ListView from '@app/components/Common/ListView';
+import ErrorPage from '@app/components/ErrorPage';
+import useDiscover from '@app/hooks/useDiscover';
+import getSeerrMessages from '@app/utils/getSeerrMessages';
+import globalMessages from '@app/utils/globalMessages';
+import type { TvResult } from '@server/models/Search';
+import { useLocalSearchParams } from 'expo-router';
+import { useIntl } from 'react-intl';
+
+const messages = getSeerrMessages('components.Discover.DiscoverTvGenre');
+
+const DiscoverTvGenre = () => {
+  const searchParams = useLocalSearchParams();
+  const intl = useIntl();
+
+  const {
+    isLoadingInitialData,
+    isEmpty,
+    isLoadingMore,
+    isReachingEnd,
+    titles,
+    fetchMore,
+    error,
+    firstResultData,
+  } = useDiscover<TvResult, { genre: { id: number; name: string } }>(
+    `/api/v1/discover/tv/genre/${searchParams.genreId}`
+  );
+
+  if (error) {
+    return <ErrorPage statusCode={500} />;
+  }
+
+  const title = isLoadingInitialData
+    ? intl.formatMessage(globalMessages.loading)
+    : intl.formatMessage(messages.genreSeries, {
+        genre: firstResultData?.genre.name,
+      });
+
+  return (
+    <>
+      <ListView
+        header={<Header>{title}</Header>}
+        items={titles}
+        isEmpty={isEmpty}
+        isLoading={
+          isLoadingInitialData || (isLoadingMore && (titles?.length ?? 0) > 0)
+        }
+        isReachingEnd={isReachingEnd}
+        onScrollBottom={fetchMore}
+      />
+    </>
+  );
+};
+
+export default DiscoverTvGenre;

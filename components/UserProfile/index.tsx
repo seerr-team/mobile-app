@@ -24,7 +24,7 @@ import type {
 } from '@server/interfaces/api/userInterfaces';
 import type { MovieDetails } from '@server/models/Movie';
 import type { TvDetails } from '@server/models/Tv';
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -39,8 +39,9 @@ const UserProfile = () => {
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
   const topBarFadingEdge = useTopBarFadingEdge();
+  const searchParams = useLocalSearchParams();
   const { user, error } = useUser({
-    // id: Number(router.query.userId),
+    id: Number(searchParams.userId),
   });
   const { user: currentUser, hasPermission: currentHasPermission } = useUser();
   const [availableTitles, setAvailableTitles] = useState<

@@ -1,19 +1,23 @@
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
+import ThemedText from '@app/components/Common/ThemedText';
 import ErrorPage from '@app/components/ErrorPage';
 import useDiscover from '@app/hooks/useDiscover';
 import { useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import type { WatchlistItem } from '@server/interfaces/api/discoverInterfaces';
+import { Link, useLocalSearchParams, usePathname } from 'expo-router';
 import { useIntl } from 'react-intl';
 
 const messages = getSeerrMessages('components.Discover.DiscoverWatchlist');
 
 const DiscoverWatchlist = () => {
   const intl = useIntl();
-  // const { user } = useUser({
-  //   id: Number(router.query.userId),
-  // });
+  const pathname = usePathname();
+  const searchParams = useLocalSearchParams();
+  const { user } = useUser({
+    id: Number(searchParams.userId),
+  });
   const { user: currentUser } = useUser();
 
   const {
@@ -26,14 +30,13 @@ const DiscoverWatchlist = () => {
     error,
     mutate,
   } = useDiscover<WatchlistItem>(
-    // `/api/v1/${
-    //   router.pathname.startsWith('/profile')
-    //     ? `user/${currentUser?.id}`
-    //     : router.query.userId
-    //       ? `user/${router.query.userId}`
-    //       : 'discover'
-    // }/watchlist`
-    `/api/v1/user/${currentUser?.id}/watchlist`
+    `/api/v1/${
+      pathname.startsWith('/profile')
+        ? `user/${currentUser?.id}`
+        : searchParams.userId
+          ? `user/${searchParams.userId}`
+          : 'discover'
+    }/watchlist`
   );
 
   if (error) {
@@ -41,8 +44,7 @@ const DiscoverWatchlist = () => {
   }
 
   const title = intl.formatMessage(
-    // router.query.userId ? messages.watchlist : messages.discoverwatchlist
-    messages.discoverwatchlist
+    searchParams.userId ? messages.watchlist : messages.discoverwatchlist
   );
 
   return (
@@ -50,15 +52,15 @@ const DiscoverWatchlist = () => {
       <ListView
         header={
           <Header
-          // subtext={
-          //   router.query.userId ? (
-          //     <Link href={`/users/${user?.id}`} className="hover:underline">
-          //       {user?.displayName}
-          //     </Link>
-          //   ) : (
-          //     ''
-          //   )
-          // }
+            subtext={
+              searchParams.userId ? (
+                <Link href={`/users/${user?.id}`} className="hover:underline">
+                  <ThemedText>{user?.displayName}</ThemedText>
+                </Link>
+              ) : (
+                ''
+              )
+            }
           >
             {title}
           </Header>
