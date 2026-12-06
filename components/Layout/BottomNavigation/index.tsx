@@ -39,12 +39,12 @@ const navigationItems: NavigationItem[] = [
     activeIcon: SparklesFilled,
   },
   {
-    path: '/discover_movies',
+    path: '/discover/movies',
     icon: Film,
     activeIcon: FilmFilled,
   },
   {
-    path: '/discover_tv',
+    path: '/discover/tv',
     icon: Tv,
     activeIcon: TvFilled,
   },

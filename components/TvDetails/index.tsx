@@ -236,7 +236,7 @@ const TvDetails = () => {
       data.genres
         .map((g) => (
           <Link
-            href={`/discover_tv?genre=${g.id}`}
+            href={`/discover/tv?genre=${g.id}`}
             key={`genre-${g.id}`}
             className="text-center text-gray-300 hover:underline focus:underline"
           >
@@ -730,7 +730,7 @@ const TvDetails = () => {
             <View className="mt-6 flex flex-row flex-wrap gap-x-2">
               {data.keywords.map((keyword) => (
                 <TextLinkType
-                  href={`/discover_tv?keywords=${keyword.id}`}
+                  href={`/discover/tv?keywords=${keyword.id}`}
                   key={`keyword-id-${keyword.id}`}
                   asChild
                 >
@@ -1215,7 +1215,7 @@ const TvDetails = () => {
                 </ThemedText>
                 <ThemedText className="ml-2 shrink text-right text-sm font-normal text-gray-400">
                   <TextLinkType
-                    href={`/discover_tv/language/${data.originalLanguage}`}
+                    href={`/discover/tv/language/${data.originalLanguage}`}
                     className="block"
                   >
                     {/* {intl.formatDisplayName(data.originalLanguage, {
@@ -1277,7 +1277,7 @@ const TvDetails = () => {
                   {data.networks.map((n) => (
                     <TextLinkType
                       className="block"
-                      href={`/discover_tv/network/${n.id}`}
+                      href={`/discover/tv/network/${n.id}`}
                       key={`network-${n.id}`}
                       style={{ color: '#9ca3af' }}
                     >

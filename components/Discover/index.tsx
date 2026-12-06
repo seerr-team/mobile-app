@@ -91,7 +91,7 @@ const Discover = () => {
                 sliderKey="trending"
                 title={intl.formatMessage(sliderTitles.trending)}
                 url="/api/v1/discover/trending"
-                linkUrl="/discover_trending"
+                linkUrl="/discover/trending"
               />
             );
             break;
@@ -101,7 +101,7 @@ const Discover = () => {
                 sliderKey="popular-movies"
                 title={intl.formatMessage(sliderTitles.popularmovies)}
                 url="/api/v1/discover/movies"
-                linkUrl="/discover_movies"
+                linkUrl="/discover/movies"
               />
             );
             break;
@@ -113,7 +113,7 @@ const Discover = () => {
               <MediaSlider
                 sliderKey="upcoming"
                 title={intl.formatMessage(sliderTitles.upcoming)}
-                linkUrl={`/discover_movies?primaryReleaseDateGte=${upcomingDate}`}
+                linkUrl={`/discover/movies?primaryReleaseDateGte=${upcomingDate}`}
                 url="/api/v1/discover/movies"
                 extraParams={`primaryReleaseDateGte=${upcomingDate}`}
               />
@@ -128,7 +128,7 @@ const Discover = () => {
                 sliderKey="popular-tv"
                 title={intl.formatMessage(sliderTitles.populartv)}
                 url="/api/v1/discover/tv"
-                linkUrl="/discover_tv"
+                linkUrl="/discover/tv"
               />
             );
             break;
@@ -140,7 +140,7 @@ const Discover = () => {
               <MediaSlider
                 sliderKey="upcoming-tv"
                 title={intl.formatMessage(sliderTitles.upcomingtv)}
-                linkUrl={`/discover_tv?firstAirDateGte=${upcomingDate}`}
+                linkUrl={`/discover/tv?firstAirDateGte=${upcomingDate}`}
                 url="/api/v1/discover/tv"
                 extraParams={`firstAirDateGte=${upcomingDate}`}
               />
@@ -160,7 +160,7 @@ const Discover = () => {
                     ? `keywords=${encodeURIExtraParams(slider.data)}`
                     : ''
                 }
-                linkUrl={`/discover_movies?keywords=${slider.data}`}
+                linkUrl={`/discover/movies?keywords=${slider.data}`}
               />
             );
             break;
@@ -175,7 +175,7 @@ const Discover = () => {
                     ? `keywords=${encodeURIExtraParams(slider.data)}`
                     : ''
                 }
-                linkUrl={`/discover_tv?keywords=${slider.data}`}
+                linkUrl={`/discover/tv?keywords=${slider.data}`}
               />
             );
             break;
@@ -186,7 +186,7 @@ const Discover = () => {
                 title={slider.title ?? ''}
                 url={`/api/v1/discover/movies`}
                 extraParams={`genre=${slider.data}`}
-                linkUrl={`/discover_movies?genre=${slider.data}`}
+                linkUrl={`/discover/movies?genre=${slider.data}`}
               />
             );
             break;
@@ -197,7 +197,7 @@ const Discover = () => {
                 title={slider.title ?? ''}
                 url={`/api/v1/discover/tv`}
                 extraParams={`genre=${slider.data}`}
-                linkUrl={`/discover_tv?genre=${slider.data}`}
+                linkUrl={`/discover/tv?genre=${slider.data}`}
               />
             );
             break;
@@ -241,7 +241,7 @@ const Discover = () => {
                 extraParams={`watchRegion=${
                   slider.data?.split(',')[0]
                 }&watchProviders=${slider.data?.split(',')[1]}`}
-                linkUrl={`/discover_movies?watchRegion=${
+                linkUrl={`/discover/movies?watchRegion=${
                   slider.data?.split(',')[0]
                 }&watchProviders=${slider.data?.split(',')[1]}`}
               />
@@ -256,7 +256,7 @@ const Discover = () => {
                 extraParams={`watchRegion=${
                   slider.data?.split(',')[0]
                 }&watchProviders=${slider.data?.split(',')[1]}`}
-                linkUrl={`/discover_tv?watchRegion=${
+                linkUrl={`/discover/tv?watchRegion=${
                   slider.data?.split(',')[0]
                 }&watchProviders=${slider.data?.split(',')[1]}`}
               />

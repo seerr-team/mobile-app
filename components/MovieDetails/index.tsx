@@ -248,7 +248,7 @@ const MovieDetails = () => {
       data.genres
         .map((g) => (
           <Link
-            href={`/discover_movies?genre=${g.id}`}
+            href={`/discover/movies?genre=${g.id}`}
             key={`genre-${g.id}`}
             className="text-center text-gray-300 hover:underline focus:underline"
           >
@@ -727,7 +727,7 @@ const MovieDetails = () => {
             <View className="mt-6 flex flex-row flex-wrap gap-x-2">
               {data.keywords.map((keyword) => (
                 <TextLinkType
-                  href={`/discover_movies?keywords=${keyword.id}`}
+                  href={`/discover/movies?keywords=${keyword.id}`}
                   key={`keyword-id-${keyword.id}`}
                   asChild
                 >
@@ -996,7 +996,7 @@ const MovieDetails = () => {
                 </ThemedText>
                 <ThemedText className="ml-2 shrink text-right text-sm font-normal text-gray-400">
                   <TextLinkType
-                    href={`/discover_movies/language/${data.originalLanguage}`}
+                    href={`/discover/movies/language/${data.originalLanguage}`}
                   >
                     {/* {intl.formatDisplayName(data.originalLanguage, {
                       type: 'language',
@@ -1064,7 +1064,7 @@ const MovieDetails = () => {
                     .map((s) => {
                       return (
                         <TextLinkType
-                          href={`/discover_movies/studio/${s.id}`}
+                          href={`/discover/movies/studio/${s.id}`}
                           key={`studio-${s.id}`}
                           className="text-right text-sm font-normal"
                           style={{ color: '#9ca3af' }}
