@@ -14,7 +14,7 @@ import StatusBadgeMini from '@app/components/Common/StatusBadgeMini';
 import Tag from '@app/components/Common/Tag';
 import Tooltip from '@app/components/Common/Tooltip';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
-// import IssueModal from '@app/components/IssueModal';
+import IssueModal from '@app/components/IssueModal';
 // import ManageSlideOver from '@app/components/ManageSlideOver';
 import ErrorPage from '@app/components/ErrorPage';
 import MediaSlider from '@app/components/MediaSlider';
@@ -35,7 +35,7 @@ import globalMessages from '@app/utils/globalMessages';
 import {
   // ArrowRightCircle,
   // Cog,
-  // ExclamationTriangle,
+  ExclamationTriangle,
   EyeSlash,
   Film,
   MinusCircle,
@@ -90,7 +90,7 @@ const TvDetails = () => {
   const { locale } = useLocale();
   const [showRequestModal, setShowRequestModal] = useState(false);
   // const [showManager, setShowManager] = useState(false);
-  // const [showIssueModal, setShowIssueModal] = useState(false);
+  const [showIssueModal, setShowIssueModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [toggleWatchlist, setToggleWatchlist] = useState<boolean>(true);
   const [isBlocklistUpdating, setIsBlocklistUpdating] =
@@ -514,12 +514,12 @@ const TvDetails = () => {
         onComplete={onClickHideItemBtn}
         isUpdating={isBlocklistUpdating}
       />
-      {/* <IssueModal
+      <IssueModal
         onCancel={() => setShowIssueModal(false)}
         show={showIssueModal}
         mediaType="tv"
         tmdbId={data.id}
-      /> */}
+      />
       <RequestModal
         tmdbId={data.id}
         show={showRequestModal}
@@ -672,7 +672,7 @@ const TvDetails = () => {
             isShowComplete={isComplete}
             is4kShowComplete={is4kComplete}
           />
-          {/* {(data.mediaInfo?.status === MediaStatus.AVAILABLE ||
+          {(data.mediaInfo?.status === MediaStatus.AVAILABLE ||
             data.mediaInfo?.status === MediaStatus.PARTIALLY_AVAILABLE ||
             (settings.currentSettings.series4kEnabled &&
               hasPermission([Permission.REQUEST_4K, Permission.REQUEST_4K_TV], {
@@ -691,12 +691,11 @@ const TvDetails = () => {
                 <Button
                   buttonType="warning"
                   onClick={() => setShowIssueModal(true)}
-                  className="ml-2 first:ml-0"
                 >
-                  <ExclamationTriangle />
+                  <ExclamationTriangle color="#ffffff" />
                 </Button>
               </Tooltip>
-            )} */}
+            )}
           {/* {hasPermission(Permission.MANAGE_REQUESTS) && data.mediaInfo && (
             <Tooltip content={intl.formatMessage(messages.manageseries)}>
               <Button

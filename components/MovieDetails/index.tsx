@@ -13,7 +13,7 @@ import PlayButton from '@app/components/Common/PlayButton';
 import Tag from '@app/components/Common/Tag';
 import Tooltip from '@app/components/Common/Tooltip';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
-// import IssueModal from '@app/components/IssueModal';
+import IssueModal from '@app/components/IssueModal';
 // import ManageSlideOver from '@app/components/ManageSlideOver';
 import ErrorPage from '@app/components/ErrorPage';
 import MediaSlider from '@app/components/MediaSlider';
@@ -30,7 +30,7 @@ import {
   // ArrowRightCircle,
   Cloud,
   // Cog,
-  // ExclamationTriangle,
+  ExclamationTriangle,
   EyeSlash,
   Film,
   MinusCircle,
@@ -81,7 +81,7 @@ const MovieDetails = () => {
   const minStudios = 3;
   // const [showMoreStudios, setShowMoreStudios] = useState(false);
   const showMoreStudios = false;
-  // const [showIssueModal, setShowIssueModal] = useState(false);
+  const [showIssueModal, setShowIssueModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [toggleWatchlist, setToggleWatchlist] = useState<boolean>(true);
   const [isBlocklistUpdating, setIsBlocklistUpdating] =
@@ -457,12 +457,12 @@ const MovieDetails = () => {
           />
         </View>
       )}
-      {/* <IssueModal
+      <IssueModal
         onCancel={() => setShowIssueModal(false)}
         show={showIssueModal}
         mediaType="movie"
         tmdbId={data.id}
-      /> */}
+      />
       {/* <ManageSlideOver
         data={data}
         mediaType="movie"
@@ -619,7 +619,7 @@ const MovieDetails = () => {
             tmdbId={data.id}
             onUpdate={() => revalidate()}
           />
-          {/* {(data.mediaInfo?.status === MediaStatus.AVAILABLE ||
+          {(data.mediaInfo?.status === MediaStatus.AVAILABLE ||
             (settings.currentSettings.movie4kEnabled &&
               hasPermission(
                 [Permission.REQUEST_4K, Permission.REQUEST_4K_MOVIE],
@@ -638,12 +638,11 @@ const MovieDetails = () => {
                 <Button
                   buttonType="warning"
                   onClick={() => setShowIssueModal(true)}
-                  className="ml-2 first:ml-0"
                 >
-                  <ExclamationTriangle />
+                  <ExclamationTriangle color="#ffffff" />
                 </Button>
               </Tooltip>
-            )} */}
+            )}
           {/* {hasPermission(Permission.MANAGE_REQUESTS) &&
             data.mediaInfo &&
             (data.mediaInfo.jellyfinMediaId ||
