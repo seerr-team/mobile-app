@@ -202,7 +202,7 @@ const MediaSlider = ({
                 <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
                   {title}
                 </ThemedText>
-                <ArrowRightCircle color="#ffffff" />
+                <ArrowRightCircle className="text-white group-focus:text-gray-400" />
               </View>
             </Pressable>
           </Link>

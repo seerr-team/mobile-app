@@ -67,7 +67,7 @@ const StatusBadgeMini = ({
   }
 
   if (inProgress) {
-    indicatorIcon = <LoadingSpinner />;
+    indicatorIcon = <LoadingSpinner size={18} />;
   }
 
   return (

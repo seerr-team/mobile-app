@@ -56,7 +56,7 @@ cssInterop(Image, { className: 'style' });
 cssInterop(Svg, {
   className: {
     target: 'style',
-    nativeStyleToProp: { width: true, height: true },
+    nativeStyleToProp: { width: true, height: true, color: true },
   },
 });
 

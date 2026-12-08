@@ -46,7 +46,7 @@ const TvGenreSlider = () => {
               <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
                 {intl.formatMessage(messages.tvgenres)}
               </ThemedText>
-              <ArrowRightCircle color="#ffffff" />
+              <ArrowRightCircle className="text-white group-focus:text-gray-400" />
             </View>
           </Pressable>
         </Link>

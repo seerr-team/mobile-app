@@ -173,6 +173,7 @@ const RequestCard = ({ request, onTitleData, canExpand }: RequestCardProps) => {
   const intl = useIntl();
   const { hasPermission } = useUser();
   const [showEditModal, setShowEditModal] = useState(false);
+  const [isFocused, setFocused] = useState(false);
   const url =
     request.type === 'movie'
       ? `/api/v1/movie/${request.media.tmdbId}`
@@ -304,7 +305,10 @@ const RequestCard = ({ request, onTitleData, canExpand }: RequestCardProps) => {
         asChild
       >
         <Pressable
-          className={`relative overflow-hidden rounded-xl border border-gray-700 bg-gray-700 bg-cover bg-center p-4 text-gray-400 shadow focus:border-indigo-500 ${canExpand ? 'w-full sm:flex sm:flex-row' : 'w-80 sm:w-96'}`}
+          // only scaled in sliders: the expanded card spans the list's width
+          className={`relative overflow-hidden rounded-xl border border-gray-700 bg-gray-700 bg-cover bg-center p-4 text-gray-400 shadow transition duration-300 focus:border-indigo-500 ${canExpand ? 'w-full sm:flex sm:flex-row' : `w-80 sm:w-96 ${isFocused ? 'scale-105' : 'scale-100'}`}`}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           data-testid="request-card"
         >
           {title.backdropPath && (

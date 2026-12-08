@@ -59,7 +59,7 @@ const RecentRequestsSlider = ({ lastRefresh }: RecentRequestsSliderProps) => {
               <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
                 {intl.formatMessage(sliderTitles.recentrequests)}
               </ThemedText>
-              <ArrowRightCircle color="#ffffff" />
+              <ArrowRightCircle className="text-white group-focus:text-gray-400" />
             </View>
           </Pressable>
         </Link>

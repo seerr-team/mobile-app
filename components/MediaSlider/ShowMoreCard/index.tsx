@@ -3,6 +3,7 @@ import ThemedText from '@app/components/Common/ThemedText';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import { ArrowRightCircle } from '@nandorojo/heroicons/24/solid';
 import { Link } from 'expo-router';
+import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Pressable, View } from 'react-native';
 
@@ -15,11 +16,16 @@ interface ShowMoreCardProps {
 
 const ShowMoreCard = ({ url, posters }: ShowMoreCardProps) => {
   const intl = useIntl();
+  const [isFocused, setFocused] = useState(false);
 
   return (
     <Link href={url} asChild>
       <Pressable
-        className="relative w-36 gap-2 overflow-hidden rounded-xl border border-gray-700 bg-gray-800 text-white shadow-lg transition-colors focus:border-indigo-500 md:w-44"
+        className={`relative w-36 gap-2 overflow-hidden rounded-xl border border-gray-700 bg-gray-800 text-white shadow-lg transition duration-300 focus:border-indigo-500 md:w-44 ${
+          isFocused ? 'scale-105' : 'scale-100'
+        }`}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={{ width: 150, height: 225 }}
       >
         <View className="h-full w-full">

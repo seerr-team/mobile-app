@@ -31,6 +31,7 @@ const UserDropdown = ({ blurTarget }: UserDropdownProps) => {
   const intl = useIntl();
   const { user, revalidate } = useUser();
   const [isOpen, setIsOpen] = useState(false);
+  const [isFocused, setFocused] = useState(false);
 
   const logout = async () => {
     const response = await axios.post(serverUrl + '/api/v1/auth/logout');
@@ -46,7 +47,12 @@ const UserDropdown = ({ blurTarget }: UserDropdownProps) => {
     <View className="relative">
       <View className="flex flex-1 items-center justify-center">
         <Pressable
-          className="flex items-center justify-center overflow-hidden rounded-full border border-gray-700 bg-gray-700 hover:border-gray-500 focus:border-indigo-500 focus:outline-none"
+          // scale-105 like the cards would only grow the avatar by 1px a side
+          className={`flex items-center justify-center overflow-hidden rounded-full border border-gray-700 bg-gray-700 transition duration-300 hover:border-gray-500 focus:border-indigo-500 focus:outline-none ${
+            isFocused ? 'scale-110' : 'scale-100'
+          }`}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onPress={() => {
             if (Platform.isTV) {
               router.push('/profile');

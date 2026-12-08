@@ -12,6 +12,8 @@ const SearchInput = () => {
   const inputRef = useRef<TextInputInstance>(null);
   const [searchValue, setSearchValue] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  // isOpen stays set after a blur with a query, the border follows the focus
+  const [isFocused, setFocused] = useState(false);
   const pathname = usePathname();
 
   // Navigate from the change handler rather than an effect: an effect that
@@ -39,7 +41,7 @@ const SearchInput = () => {
 
   return (
     <View
-      className={`flex flex-1 flex-row items-center gap-2 rounded-full border bg-gray-900 bg-opacity-80 pl-4 pr-2 hover:border-gray-500 ${isOpen ? 'border-gray-500' : 'border-gray-600'}`}
+      className={`flex flex-1 flex-row items-center gap-2 rounded-full border bg-gray-900 bg-opacity-80 pl-4 pr-2 transition-colors duration-300 hover:border-gray-500 ${isFocused ? 'border-white' : isOpen ? 'border-gray-500' : 'border-gray-600'}`}
       focusable={false}
     >
       <View className="pointer-events-none flex justify-center">
@@ -53,8 +55,12 @@ const SearchInput = () => {
         autoComplete="off"
         value={searchValue}
         onChangeText={onChangeText}
-        onFocus={() => setIsOpen(true)}
+        onFocus={() => {
+          setIsOpen(true);
+          setFocused(true);
+        }}
         onBlur={() => {
+          setFocused(false);
           if (searchValue === '' && pathname === '/search') {
             setIsOpen(false);
             router.replace('');
