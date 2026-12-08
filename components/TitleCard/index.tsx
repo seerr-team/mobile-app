@@ -27,7 +27,7 @@ import type { Watchlist } from '@server/entity/Watchlist';
 import type { MediaType } from '@server/models/Search';
 import axios from 'axios';
 import { Link, router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Platform, Pressable, View, type ViewInstance } from 'react-native';
 import { mutate } from 'swr';
@@ -45,6 +45,8 @@ interface TitleCardProps {
   inProgress?: boolean;
   isAddedToWatchlist?: number | boolean;
   mutateParent?: () => void;
+  hasTVPreferredFocus?: boolean;
+  onFocus?: () => void;
 }
 
 const messages = getSeerrMessages('components.TitleCard');
@@ -65,6 +67,8 @@ const TitleCard = ({
   inProgress = false,
   canExpand = false,
   mutateParent,
+  hasTVPreferredFocus,
+  onFocus,
 }: TitleCardProps) => {
   const serverUrl = useServerUrl();
   const settings = useSettings();
@@ -401,8 +405,12 @@ const TitleCard = ({
         style={{
           aspectRatio: 2 / 3,
         }}
+        hasTVPreferredFocus={hasTVPreferredFocus}
         // TV focus is what the mouse hover is on the web
-        onFocus={() => setShowDetail(true)}
+        onFocus={() => {
+          setShowDetail(true);
+          onFocus?.();
+        }}
         onBlur={() => setShowDetail(false)}
         onPress={() => {
           if (Platform.isTV) {
@@ -427,8 +435,6 @@ const TitleCard = ({
             placeholder={null}
             placeholderContentFit="cover"
           />
-          {/* z-40 here as RN only orders siblings, box-none to let the link
-              below get the touches outside of the buttons */}
           <View className="pointer-events-box-none absolute left-0 right-0 z-40 flex flex-row items-center justify-between p-2">
             <View
               className={`pointer-events-none z-40 self-start rounded-full border shadow-md ${
@@ -605,4 +611,4 @@ const TitleCard = ({
   );
 };
 
-export default withProperties(TitleCard, { Placeholder, ErrorCard });
+export default withProperties(memo(TitleCard), { Placeholder, ErrorCard });

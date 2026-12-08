@@ -75,6 +75,7 @@ const DiscoverTv = () => {
           </View>
         }
         items={titles}
+        focusFirstItem
         isEmpty={isEmpty}
         isReachingEnd={isReachingEnd}
         isLoading={

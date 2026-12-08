@@ -42,6 +42,7 @@ const DiscoverTvGenre = () => {
       <ListView
         header={<Header>{title}</Header>}
         items={titles}
+        focusFirstItem
         isEmpty={isEmpty}
         isLoading={
           isLoadingInitialData || (isLoadingMore && (titles?.length ?? 0) > 0)

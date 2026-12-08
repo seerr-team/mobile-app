@@ -51,6 +51,7 @@ const TvRecommendations = () => {
           </Header>
         }
         items={titles}
+        focusFirstItem
         isEmpty={isEmpty}
         isReachingEnd={isReachingEnd}
         isLoading={

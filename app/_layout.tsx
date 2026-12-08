@@ -112,6 +112,10 @@ configureReanimatedLogger({
 
 SplashScreen.preventAutoHideAsync();
 
+const swrConfig = () => ({
+  fetcher: (url: string) => axios.get(url).then((res) => res.data),
+});
+
 function RootLayout() {
   const pathname = usePathname();
   const settings = useSettings();
@@ -229,11 +233,7 @@ function RootLayout() {
 
   return (
     <GestureHandlerRootView>
-      <SWRConfig
-        value={() => ({
-          fetcher: (url: string) => axios.get(url).then((res) => res.data),
-        })}
-      >
+      <SWRConfig value={swrConfig}>
         <View className="flex-1 bg-gray-900">{appContent}</View>
         <ToastContainer />
       </SWRConfig>

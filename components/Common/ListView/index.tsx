@@ -6,7 +6,6 @@ import {
   useTopBarFadingEdge,
   useTopBarHeight,
 } from '@app/context/TopBarContext';
-import useOrientation from '@app/hooks/useOrientation';
 import { Permission, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/utils/globalMessages';
 import { MediaStatus } from '@server/constants/media';
@@ -17,8 +16,23 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
+import { useState } from 'react';
 import { useIntl } from 'react-intl';
-import { FlatList, TVFocusGuideView, View } from 'react-native';
+import {
+  FlatList,
+  Platform,
+  TVFocusGuideView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+
+// Like the web's `repeat(auto-fill, minmax(9.375rem, 1fr))`: as many columns
+// as fit with cards at least this wide, so a card (and its fixed-size badges)
+// keeps about the same proportions on every screen
+const MIN_CARD_WIDTH = 140;
+// px-2 around the list, m-2 around each card (rem is 14 in NativeWind)
+const LIST_PADDING = 14;
+const CARD_MARGIN = 14;
 
 type ListViewProps = {
   items?: (TvResult | MovieResult | PersonResult | CollectionResult)[];
@@ -29,6 +43,7 @@ type ListViewProps = {
   onScrollBottom: () => void;
   mutateParent?: () => void;
   header?: React.ReactElement;
+  focusFirstItem?: boolean;
 };
 
 const ListView = ({
@@ -40,18 +55,139 @@ const ListView = ({
   plexItems,
   mutateParent,
   header,
+  focusFirstItem = false,
 }: ListViewProps) => {
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
   const topBarFadingEdge = useTopBarFadingEdge();
   const { hasPermission } = useUser();
   // useVerticalScroll(onScrollBottom, !isLoading && !isEmpty && !isReachingEnd);
-  const orientation = useOrientation();
+  const { width, height } = useWindowDimensions();
+  const portrait = width < height;
+  const numColumns = Math.max(
+    2,
+    Math.floor((width - LIST_PADDING) / (MIN_CARD_WIDTH + CARD_MARGIN))
+  );
+  // a lingering hasTVPreferredFocus steals focus back on remount
+  const [preferFirstItem, setPreferFirstItem] = useState(
+    focusFirstItem && Platform.isTV
+  );
+  const firstItemFocusProps = (index: number) =>
+    preferFirstItem && index === 0
+      ? {
+          hasTVPreferredFocus: true,
+          onFocus: () => setPreferFirstItem(false),
+        }
+      : {};
 
   const blocklistVisibility = hasPermission(
     [Permission.MANAGE_BLOCKLIST, Permission.VIEW_BLOCKLIST],
     { type: 'or' }
   );
+
+  const cards = [
+    ...(plexItems || []).map((title, index) => {
+      return (
+        <View className="m-2 flex-1" key={`${title.ratingKey}-${index}`}>
+          <TmdbTitleCard
+            id={title.tmdbId}
+            tmdbId={title.tmdbId}
+            type={title.mediaType}
+            isAddedToWatchlist={true}
+            canExpand
+            mutateParent={mutateParent}
+            {...firstItemFocusProps(index)}
+          />
+        </View>
+      );
+    }),
+    ...(items || [])
+      .filter((title) => {
+        if (!blocklistVisibility)
+          return (
+            (title as TvResult | MovieResult).mediaInfo?.status !==
+            MediaStatus.BLOCKLISTED
+          );
+        return title;
+      })
+      .map((title, index) => {
+        let titleCard: React.ReactNode;
+        const focusProps = firstItemFocusProps(
+          (plexItems?.length ?? 0) + index
+        );
+
+        switch (title.mediaType) {
+          case 'movie':
+            titleCard = (
+              <TitleCard
+                key={title.id}
+                id={title.id}
+                isAddedToWatchlist={title.mediaInfo?.watchlists?.length ?? 0}
+                image={title.posterPath}
+                status={title.mediaInfo?.status}
+                summary={title.overview}
+                title={title.title}
+                userScore={title.voteAverage}
+                year={title.releaseDate}
+                mediaType={title.mediaType}
+                inProgress={(title.mediaInfo?.downloadStatus ?? []).length > 0}
+                canExpand
+                {...focusProps}
+              />
+            );
+            break;
+          case 'tv':
+            titleCard = (
+              <TitleCard
+                key={title.id}
+                id={title.id}
+                isAddedToWatchlist={title.mediaInfo?.watchlists?.length ?? 0}
+                image={title.posterPath}
+                status={title.mediaInfo?.status}
+                summary={title.overview}
+                title={title.name}
+                userScore={title.voteAverage}
+                year={title.firstAirDate}
+                mediaType={title.mediaType}
+                inProgress={(title.mediaInfo?.downloadStatus ?? []).length > 0}
+                canExpand
+                {...focusProps}
+              />
+            );
+            break;
+          case 'collection':
+            titleCard = (
+              <TitleCard
+                id={title.id}
+                image={title.posterPath}
+                summary={title.overview}
+                title={title.title}
+                mediaType={title.mediaType}
+                canExpand
+                {...focusProps}
+              />
+            );
+            break;
+          case 'person':
+            titleCard = (
+              <PersonCard
+                personId={title.id}
+                name={title.name}
+                profilePath={title.profilePath}
+                canExpand
+                {...focusProps}
+              />
+            );
+            break;
+        }
+
+        return (
+          <View className="m-2 flex-1" key={`${title.id}-${index}`}>
+            {titleCard}
+          </View>
+        );
+      }),
+  ];
 
   return (
     <View className="px-2">
@@ -59,7 +195,8 @@ const ListView = ({
         <FlatList
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          key={orientation}
+          // FlatList can't change numColumns on the fly
+          key={numColumns}
           ListHeaderComponent={
             header
               ? () => {
@@ -72,8 +209,6 @@ const ListView = ({
                 }
               : undefined
           }
-          // Like the web, the header stays above the empty state so its
-          // controls (e.g. the Discover filters) remain reachable
           ListEmptyComponent={
             isEmpty && !isLoading ? (
               <ThemedText className="mt-64 w-full text-center text-2xl text-gray-400">
@@ -82,126 +217,23 @@ const ListView = ({
             ) : undefined
           }
           renderItem={({ item }) => item}
-          numColumns={orientation === 'portrait' ? 2 : 8}
+          keyExtractor={(_, index) => String(index)}
+          numColumns={numColumns}
           horizontal={false}
           contentContainerStyle={{
             alignItems: 'stretch',
             paddingTop: topBarHeight,
           }}
           fadingEdgeLength={topBarFadingEdge}
-          onEndReached={onScrollBottom}
-          onEndReachedThreshold={0.8}
+          initialNumToRender={portrait ? 10 : 3}
+          maxToRenderPerBatch={portrait ? 10 : 2}
+          onEndReached={isLoading ? undefined : onScrollBottom}
+          onEndReachedThreshold={portrait ? 0.8 : 1.2}
+          // every row must be full: flex-1 stretches the cards of a short row
           data={[
-            ...(plexItems || []).map((title, index) => {
-              return (
-                <View
-                  className="m-2 flex-1"
-                  key={`${title.ratingKey}-${index}`}
-                >
-                  <TmdbTitleCard
-                    id={title.tmdbId}
-                    tmdbId={title.tmdbId}
-                    type={title.mediaType}
-                    isAddedToWatchlist={true}
-                    canExpand
-                    mutateParent={mutateParent}
-                  />
-                </View>
-              );
-            }),
-            ...(items || [])
-              .filter((title) => {
-                if (!blocklistVisibility)
-                  return (
-                    (title as TvResult | MovieResult).mediaInfo?.status !==
-                    MediaStatus.BLOCKLISTED
-                  );
-                return title;
-              })
-              .map((title, index) => {
-                let titleCard: React.ReactNode;
-
-                switch (title.mediaType) {
-                  case 'movie':
-                    titleCard = (
-                      <TitleCard
-                        key={title.id}
-                        id={title.id}
-                        isAddedToWatchlist={
-                          title.mediaInfo?.watchlists?.length ?? 0
-                        }
-                        image={title.posterPath}
-                        status={title.mediaInfo?.status}
-                        summary={title.overview}
-                        title={title.title}
-                        userScore={title.voteAverage}
-                        year={title.releaseDate}
-                        mediaType={title.mediaType}
-                        inProgress={
-                          (title.mediaInfo?.downloadStatus ?? []).length > 0
-                        }
-                        canExpand
-                      />
-                    );
-                    break;
-                  case 'tv':
-                    titleCard = (
-                      <TitleCard
-                        key={title.id}
-                        id={title.id}
-                        isAddedToWatchlist={
-                          title.mediaInfo?.watchlists?.length ?? 0
-                        }
-                        image={title.posterPath}
-                        status={title.mediaInfo?.status}
-                        summary={title.overview}
-                        title={title.name}
-                        userScore={title.voteAverage}
-                        year={title.firstAirDate}
-                        mediaType={title.mediaType}
-                        inProgress={
-                          (title.mediaInfo?.downloadStatus ?? []).length > 0
-                        }
-                        canExpand
-                      />
-                    );
-                    break;
-                  case 'collection':
-                    titleCard = (
-                      <TitleCard
-                        id={title.id}
-                        image={title.posterPath}
-                        summary={title.overview}
-                        title={title.title}
-                        mediaType={title.mediaType}
-                        canExpand
-                      />
-                    );
-                    break;
-                  case 'person':
-                    titleCard = (
-                      <PersonCard
-                        personId={title.id}
-                        name={title.name}
-                        profilePath={title.profilePath}
-                        canExpand
-                      />
-                    );
-                    break;
-                }
-
-                return (
-                  <View className="m-2 flex-1" key={`${title.id}-${index}`}>
-                    {titleCard}
-                  </View>
-                );
-              }),
+            ...cards,
             ...(!isReachingEnd && !isEmpty
-              ? new Array(
-                  orientation === 'portrait'
-                    ? 2 - ((items?.length || 0) % 2) + 2 * 2
-                    : 8 - ((items?.length || 0) % 8) + 8 * 2
-                )
+              ? new Array(numColumns * 3 - (cards.length % numColumns))
                   .fill(null)
                   .map((_, i) => (
                     <View className="m-2 flex-1" key={`placeholder-fill-${i}`}>
@@ -211,9 +243,7 @@ const ListView = ({
               : []),
             ...(isReachingEnd && !isEmpty
               ? new Array(
-                  orientation === 'portrait'
-                    ? 2 - ((items?.length || 0) % 2)
-                    : 8 - ((items?.length || 0) % 8)
+                  (numColumns - (cards.length % numColumns)) % numColumns
                 )
                   .fill(null)
                   .map((_, i) => (

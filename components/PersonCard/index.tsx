@@ -2,6 +2,7 @@ import CachedImage from '@app/components/Common/CachedImage';
 import ThemedText from '@app/components/Common/ThemedText';
 import { UserCircle } from '@nandorojo/heroicons/24/solid';
 import { Link } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 interface PersonCardProps {
@@ -10,6 +11,8 @@ interface PersonCardProps {
   subName?: string;
   profilePath?: string;
   canExpand?: boolean;
+  hasTVPreferredFocus?: boolean;
+  onFocus?: () => void;
 }
 
 const PersonCard = ({
@@ -18,11 +21,23 @@ const PersonCard = ({
   subName,
   profilePath,
   canExpand = false,
+  hasTVPreferredFocus,
+  onFocus,
 }: PersonCardProps) => {
+  const [isFocused, setFocused] = useState(false);
+
   return (
     <Link href={`/person/${personId}`} asChild>
       <Pressable
-        className="flex items-center overflow-hidden rounded-xl border border-gray-700 bg-gray-800 transition-colors focus:border-indigo-500"
+        hasTVPreferredFocus={hasTVPreferredFocus}
+        onFocus={() => {
+          setFocused(true);
+          onFocus?.();
+        }}
+        onBlur={() => setFocused(false)}
+        className={`flex items-center overflow-hidden rounded-xl border border-gray-700 bg-gray-800 transition duration-300 focus:border-indigo-500 ${
+          isFocused ? 'scale-105' : 'scale-100'
+        }`}
         style={
           !canExpand ? { width: 150, height: 225 } : { aspectRatio: '2 / 3' }
         }

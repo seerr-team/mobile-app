@@ -10,6 +10,7 @@ import type {
 } from '@server/models/Search';
 import { useLocalSearchParams } from 'expo-router';
 import { useIntl } from 'react-intl';
+import { TextInput } from 'react-native';
 
 const messages = getSeerrMessages('components.Search');
 
@@ -41,6 +42,9 @@ const Search = () => {
     <ListView
       header={<Header>{intl.formatMessage(messages.searchresults)}</Header>}
       items={titles}
+      // opened from a slider, not by typing in the top bar: the first
+      // result would take the focus from the search input as it loads
+      focusFirstItem={!TextInput.State.currentlyFocusedInput()}
       isEmpty={isEmpty}
       isLoading={
         isLoadingInitialData || (isLoadingMore && (titles?.length ?? 0) > 0)
