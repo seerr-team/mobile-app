@@ -1,6 +1,7 @@
 import ImageFader from '@app/components/Common/ImageFader';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import ProgressCircle from '@app/components/Common/ProgressCircle';
+import SliderTitleLink from '@app/components/Common/SliderTitleLink';
 import ThemedText from '@app/components/Common/ThemedText';
 import ErrorPage from '@app/components/ErrorPage';
 import RequestCard, {
@@ -313,7 +314,8 @@ const UserProfile = () => {
         !requestError && (
           <>
             <View className="slider-header px-4">
-              <Link
+              <SliderTitleLink
+                title={intl.formatMessage(messages.recentrequests)}
                 href={
                   currentHasPermission(
                     [Permission.MANAGE_REQUESTS, Permission.REQUEST_VIEW],
@@ -322,15 +324,7 @@ const UserProfile = () => {
                     ? `/users/${user?.id}/requests?filter=all`
                     : '/requests'
                 }
-                className="slider-title"
-                asChild
-              >
-                <Pressable className="group flex flex-row justify-start">
-                  <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
-                    {intl.formatMessage(messages.recentrequests)}
-                  </ThemedText>
-                </Pressable>
-              </Link>
+              />
             </View>
             <Slider
               sliderKey="requests"
@@ -359,21 +353,14 @@ const UserProfile = () => {
         !watchlistError && (
           <>
             <View className="slider-header px-4">
-              <Link
+              <SliderTitleLink
+                title={watchlistSliderTitle}
                 href={
                   user.id === currentUser?.id
                     ? '/profile/watchlist'
                     : `/users/${user.id}/watchlist`
                 }
-                className="slider-title"
-                asChild
-              >
-                <Pressable className="group flex flex-row justify-start">
-                  <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
-                    {watchlistSliderTitle}
-                  </ThemedText>
-                </Pressable>
-              </Link>
+              />
             </View>
             <Slider
               sliderKey="watchlist"

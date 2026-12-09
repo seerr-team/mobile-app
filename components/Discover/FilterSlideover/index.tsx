@@ -1,7 +1,6 @@
 import Button from '@app/components/Common/Button';
 import DateInput from '@app/components/Common/DateInput';
 import MultiRangeSlider from '@app/components/Common/MultiRangeSlider';
-import SimpleSelect from '@app/components/Common/SimpleSelect';
 import SlideOver from '@app/components/Common/SlideOver';
 import ThemedText from '@app/components/Common/ThemedText';
 import type { FilterOptions } from '@app/components/Discover/constants';
@@ -22,48 +21,17 @@ import {
 } from '@app/hooks/useUpdateQueryParams';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import { XCircle } from '@nandorojo/heroicons/24/outline';
-import { BarsArrowDown } from '@nandorojo/heroicons/24/solid';
-import type { SortOptions as TMDBSortOptions } from '@server/api/themoviedb';
-import type { MessageDescriptor } from 'react-intl';
 import { useIntl } from 'react-intl';
-import { View } from 'react-native';
+import { TVFocusGuideView, View } from 'react-native';
 
 const messages = getSeerrMessages('components.Discover.FilterSlideover');
-const movieMessages = getSeerrMessages('components.Discover.DiscoverMovies');
-const tvMessages = getSeerrMessages('components.Discover.DiscoverTv');
 
 type FilterSlideoverProps = {
   show: boolean;
   onClose: () => void;
   type: 'movie' | 'tv';
   currentFilters: FilterOptions;
-};
-
-// On the web, the sort select sits on the DiscoverMovies/DiscoverTv pages.
-const sortOptions: Record<
-  FilterSlideoverProps['type'],
-  { value: TMDBSortOptions; message: MessageDescriptor }[]
-> = {
-  movie: [
-    { value: 'popularity.desc', message: movieMessages.sortPopularityDesc },
-    { value: 'popularity.asc', message: movieMessages.sortPopularityAsc },
-    { value: 'release_date.desc', message: movieMessages.sortReleaseDateDesc },
-    { value: 'release_date.asc', message: movieMessages.sortReleaseDateAsc },
-    { value: 'vote_average.desc', message: movieMessages.sortTmdbRatingDesc },
-    { value: 'vote_average.asc', message: movieMessages.sortTmdbRatingAsc },
-    { value: 'original_title.asc', message: movieMessages.sortTitleAsc },
-    { value: 'original_title.desc', message: movieMessages.sortTitleDesc },
-  ],
-  tv: [
-    { value: 'popularity.desc', message: tvMessages.sortPopularityDesc },
-    { value: 'popularity.asc', message: tvMessages.sortPopularityAsc },
-    { value: 'first_air_date.desc', message: tvMessages.sortFirstAirDateDesc },
-    { value: 'first_air_date.asc', message: tvMessages.sortFirstAirDateAsc },
-    { value: 'vote_average.desc', message: tvMessages.sortTmdbRatingDesc },
-    { value: 'vote_average.asc', message: tvMessages.sortTmdbRatingAsc },
-    { value: 'original_name.asc', message: tvMessages.sortTitleAsc },
-    { value: 'original_name.desc', message: tvMessages.sortTitleDesc },
-  ],
+  sortOptions?: React.ReactNode;
 };
 
 const FilterSlideover = ({
@@ -71,6 +39,7 @@ const FilterSlideover = ({
   onClose,
   type,
   currentFilters,
+  sortOptions,
 }: FilterSlideoverProps) => {
   const intl = useIntl();
   const { currentSettings } = useSettings();
@@ -92,96 +61,90 @@ const FilterSlideover = ({
       onClose={() => onClose()}
     >
       <View className="flex flex-col gap-4">
-        <View className="flex flex-row">
-          <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
-            <BarsArrowDown color="#f3f4f6" width={24} height={24} />
-          </View>
-          <View className="flex-1">
-            <SimpleSelect
-              data={sortOptions[type].map((option) => ({
-                label: intl.formatMessage(option.message),
-                value: option.value,
-              }))}
-              value={currentFilters.sortBy || 'popularity.desc'}
-              onChange={(item) => updateQueryParams('sortBy', item.value)}
-              style={{
-                borderRadius: 0,
-                borderTopRightRadius: 6,
-                borderBottomRightRadius: 6,
-              }}
-            />
-          </View>
-        </View>
+        {sortOptions}
         <View className="mt-4">
           <ThemedText className="mb-2 text-lg font-semibold">
             {intl.formatMessage(
               type === 'movie' ? messages.releaseDate : messages.firstAirDate
             )}
           </ThemedText>
-          <View className="relative z-40 flex flex-row gap-2">
-            <View className="flex flex-1 flex-col">
-              <ThemedText className="mb-2">
-                {intl.formatMessage(messages.from)}
-              </ThemedText>
-              <DateInput
-                value={currentFilters[dateGte] ?? null}
-                onChange={(value) => {
-                  updateQueryParams(dateGte, value);
-                }}
-              />
+          {/* TV: entering the row focuses "From" (or the last focused input)
+              rather than whichever input is closest to the previous focus */}
+          <TVFocusGuideView autoFocus>
+            <View className="relative z-40 flex flex-row gap-2">
+              <View className="flex flex-1 flex-col">
+                <ThemedText className="mb-2">
+                  {intl.formatMessage(messages.from)}
+                </ThemedText>
+                <DateInput
+                  value={currentFilters[dateGte] ?? null}
+                  onChange={(value) => {
+                    updateQueryParams(dateGte, value);
+                  }}
+                />
+              </View>
+              <View className="flex flex-1 flex-col">
+                <ThemedText className="mb-2">
+                  {intl.formatMessage(messages.to)}
+                </ThemedText>
+                <DateInput
+                  value={currentFilters[dateLte] ?? null}
+                  onChange={(value) => {
+                    updateQueryParams(dateLte, value);
+                  }}
+                />
+              </View>
             </View>
-            <View className="flex flex-1 flex-col">
-              <ThemedText className="mb-2">
-                {intl.formatMessage(messages.to)}
-              </ThemedText>
-              <DateInput
-                value={currentFilters[dateLte] ?? null}
-                onChange={(value) => {
-                  updateQueryParams(dateLte, value);
-                }}
-              />
-            </View>
-          </View>
+          </TVFocusGuideView>
         </View>
         {type === 'movie' && (
           <>
             <ThemedText className="text-lg font-semibold">
               {intl.formatMessage(messages.studio)}
             </ThemedText>
-            <CompanySelector
-              defaultValue={currentFilters.studio}
-              onChange={(value) => {
-                updateQueryParams('studio', value?.value.toString());
-              }}
-            />
+            <TVFocusGuideView autoFocus>
+              <CompanySelector
+                defaultValue={currentFilters.studio}
+                onChange={(value) => {
+                  updateQueryParams('studio', value?.value.toString());
+                }}
+              />
+            </TVFocusGuideView>
           </>
         )}
         <ThemedText className="text-lg font-semibold">
           {intl.formatMessage(messages.genres)}
         </ThemedText>
-        <GenreSelector
-          type={type}
-          defaultValue={currentFilters.genre}
-          isMulti
-          onChange={(value) => {
-            updateQueryParams('genre', value?.map((v) => v.value).join(','));
-          }}
-        />
+        {/* TV: these selectors remount when the URL echoes their value (they
+            are keyed on it), so the focus guide gives the focus back to the
+            new select instead of the top of the panel */}
+        <TVFocusGuideView autoFocus>
+          <GenreSelector
+            type={type}
+            defaultValue={currentFilters.genre}
+            isMulti
+            onChange={(value) => {
+              updateQueryParams('genre', value?.map((v) => v.value).join(','));
+            }}
+          />
+        </TVFocusGuideView>
         {type === 'tv' && (
           <>
             <ThemedText className="text-lg font-semibold">
               {intl.formatMessage(messages.status)}
             </ThemedText>
-            <StatusSelector
-              defaultValue={currentFilters.status}
-              isMulti
-              onChange={(value) => {
-                updateQueryParams(
-                  'status',
-                  value?.map((v) => v.value).join('|')
-                );
-              }}
-            />
+            <TVFocusGuideView autoFocus>
+              <StatusSelector
+                defaultValue={currentFilters.status}
+                isMulti
+                onChange={(value) => {
+                  updateQueryParams(
+                    'status',
+                    value?.map((v) => v.value).join('|')
+                  );
+                }}
+              />
+            </TVFocusGuideView>
           </>
         )}
         <ThemedText className="text-lg font-semibold">

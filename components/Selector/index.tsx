@@ -374,6 +374,8 @@ export const WatchProviderSelector = ({
   const intl = useIntl();
   const { currentSettings } = useSettings();
   const [showMore, setShowMore] = useState(false);
+  const [isShowMoreFocused, setShowMoreFocused] = useState(false);
+  const [focusedProvider, setFocusedProvider] = useState<number | null>(null);
   const [watchRegion, setWatchRegion] = useState(
     region
       ? region
@@ -412,11 +414,14 @@ export const WatchProviderSelector = ({
     }
   };
 
+  const showMoreColorClass = isShowMoreFocused ? 'text-white' : 'text-gray-400';
+
   const initialProviders = orderedData.slice(0, 24);
   const otherProviders = orderedData.slice(24);
 
   const renderProvider = (provider: WatchProviderDetails) => {
     const isActive = activeProvider.includes(provider.id);
+    const isFocused = focusedProvider === provider.id;
     return (
       <View
         className="p-1"
@@ -425,12 +430,18 @@ export const WatchProviderSelector = ({
       >
         <Tooltip content={provider.name}>
           <Pressable
-            className={`relative aspect-square rounded-lg border ${
-              isActive
-                ? 'border-indigo-500 bg-gray-600'
-                : 'border-gray-500 bg-gray-700'
+            className={`relative aspect-square rounded-lg border transition duration-300 ${
+              isActive ? 'bg-gray-600' : 'bg-gray-700'
+            } ${
+              isFocused
+                ? 'scale-110 border-white'
+                : isActive
+                  ? 'scale-100 border-indigo-500'
+                  : 'scale-100 border-gray-500'
             }`}
             onPress={() => toggleProvider(provider.id)}
+            onFocus={() => setFocusedProvider(provider.id)}
+            onBlur={() => setFocusedProvider(null)}
             accessibilityLabel={provider.name}
             accessibilityState={{ selected: isActive }}
           >
@@ -483,23 +494,41 @@ export const WatchProviderSelector = ({
             <Pressable
               className="relative mt-4 flex flex-row items-center justify-center gap-2"
               onPress={() => setShowMore(!showMore)}
+              onFocus={() => setShowMoreFocused(true)}
+              onBlur={() => setShowMoreFocused(false)}
             >
               <View className="h-0.5 flex-1 bg-gray-600" />
               {showMore ? (
                 <>
-                  <ArrowUp color="#9ca3af" width={16} height={16} />
-                  <ThemedText className="text-sm text-gray-400">
+                  <ArrowUp
+                    className={showMoreColorClass}
+                    width={16}
+                    height={16}
+                  />
+                  <ThemedText className={`text-sm ${showMoreColorClass}`}>
                     {intl.formatMessage(messages.showless)}
                   </ThemedText>
-                  <ArrowUp color="#9ca3af" width={16} height={16} />
+                  <ArrowUp
+                    className={showMoreColorClass}
+                    width={16}
+                    height={16}
+                  />
                 </>
               ) : (
                 <>
-                  <ArrowDown color="#9ca3af" width={16} height={16} />
-                  <ThemedText className="text-sm text-gray-400">
+                  <ArrowDown
+                    className={showMoreColorClass}
+                    width={16}
+                    height={16}
+                  />
+                  <ThemedText className={`text-sm ${showMoreColorClass}`}>
                     {intl.formatMessage(messages.showmore)}
                   </ThemedText>
-                  <ArrowDown color="#9ca3af" width={16} height={16} />
+                  <ArrowDown
+                    className={showMoreColorClass}
+                    width={16}
+                    height={16}
+                  />
                 </>
               )}
               <View className="h-0.5 flex-1 bg-gray-600" />

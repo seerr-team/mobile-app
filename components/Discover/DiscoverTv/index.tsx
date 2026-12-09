@@ -1,6 +1,7 @@
 import Button from '@app/components/Common/Button';
 import Header from '@app/components/Common/Header';
 import ListView from '@app/components/Common/ListView';
+import SimpleSelect from '@app/components/Common/SimpleSelect';
 import ThemedText from '@app/components/Common/ThemedText';
 import type { FilterOptions } from '@app/components/Discover/constants';
 import {
@@ -10,8 +11,9 @@ import {
 import FilterSlideover from '@app/components/Discover/FilterSlideover';
 import ErrorPage from '@app/components/ErrorPage';
 import useDiscover from '@app/hooks/useDiscover';
+import { useUpdateQueryParams } from '@app/hooks/useUpdateQueryParams';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
-import { Funnel } from '@nandorojo/heroicons/24/solid';
+import { BarsArrowDown, Funnel } from '@nandorojo/heroicons/24/solid';
 import type { TvResult } from '@server/models/Search';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -23,6 +25,7 @@ const messages = getSeerrMessages('components.Discover.DiscoverTv');
 const DiscoverTv = () => {
   const intl = useIntl();
   const [showFilters, setShowFilters] = useState(false);
+  const updateQueryParams = useUpdateQueryParams({});
   const searchParams = useLocalSearchParams();
   const preparedFilters = prepareFilterValues(searchParams);
 
@@ -53,6 +56,61 @@ const DiscoverTv = () => {
         currentFilters={preparedFilters}
         onClose={() => setShowFilters(false)}
         show={showFilters}
+        sortOptions={
+          <View className="flex flex-row">
+            <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
+              <BarsArrowDown color="#f3f4f6" width={24} height={24} />
+            </View>
+            <View className="flex-1">
+              <SimpleSelect
+                data={[
+                  {
+                    value: 'popularity.desc',
+                    message: messages.sortPopularityDesc,
+                  },
+                  {
+                    value: 'popularity.asc',
+                    message: messages.sortPopularityAsc,
+                  },
+                  {
+                    value: 'first_air_date.desc',
+                    message: messages.sortFirstAirDateDesc,
+                  },
+                  {
+                    value: 'first_air_date.asc',
+                    message: messages.sortFirstAirDateAsc,
+                  },
+                  {
+                    value: 'vote_average.desc',
+                    message: messages.sortTmdbRatingDesc,
+                  },
+                  {
+                    value: 'vote_average.asc',
+                    message: messages.sortTmdbRatingAsc,
+                  },
+                  {
+                    value: 'original_name.asc',
+                    message: messages.sortTitleAsc,
+                  },
+                  {
+                    value: 'original_name.desc',
+                    message: messages.sortTitleDesc,
+                  },
+                ].map((option) => ({
+                  label: intl.formatMessage(option.message),
+                  value: option.value,
+                }))}
+                value={preparedFilters.sortBy || 'popularity.desc'}
+                onChange={(item) => updateQueryParams('sortBy', item.value)}
+                style={{
+                  borderRadius: 0,
+                  borderTopRightRadius: 6,
+                  borderBottomRightRadius: 6,
+                }}
+              />
+            </View>
+          </View>
+        }
       />
       <ListView
         header={

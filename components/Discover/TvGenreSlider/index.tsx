@@ -1,16 +1,14 @@
-import ThemedText from '@app/components/Common/ThemedText';
+import SliderTitleLink from '@app/components/Common/SliderTitleLink';
 import { genreColorMap } from '@app/components/Discover/constants';
 import GenreCard from '@app/components/GenreCard';
 import Slider from '@app/components/Slider';
 import useServerUrl from '@app/hooks/useServerUrl';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import { VisibilitySensor } from '@futurejj/react-native-visibility-sensor';
-import { ArrowRightCircle } from '@nandorojo/heroicons/24/outline';
 import type { GenreSliderItem } from '@server/interfaces/api/discoverInterfaces';
-import { Link } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import useSWR from 'swr';
 
 const messages = getSeerrMessages('components.Discover.TvGenreSlider');
@@ -40,16 +38,10 @@ const TvGenreSlider = () => {
   return (
     <VisibilitySensor onChange={setIsVisible}>
       <View className="slider-header px-4">
-        <Link href="/discover/tv/genres" asChild>
-          <Pressable className="group">
-            <View className="flex min-w-0 flex-row items-center gap-2">
-              <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
-                {intl.formatMessage(messages.tvgenres)}
-              </ThemedText>
-              <ArrowRightCircle className="text-white group-focus:text-gray-400" />
-            </View>
-          </Pressable>
-        </Link>
+        <SliderTitleLink
+          title={intl.formatMessage(messages.tvgenres)}
+          href="/discover/tv/genres"
+        />
       </View>
       <Slider
         sliderKey="tv-genres"

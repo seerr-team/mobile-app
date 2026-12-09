@@ -1,14 +1,14 @@
+import TvMultiRangeSlider from '@app/components/Common/MultiRangeSlider/TvMultiRangeSlider';
 import { SlideOverContext } from '@app/components/Common/SlideOver';
 import ThemedText from '@app/components/Common/ThemedText';
 import Tooltip from '@app/components/Common/Tooltip';
 import useDebouncedState from '@app/hooks/useDebouncedState';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, View } from 'react-native';
+import { PanResponder, Platform, View } from 'react-native';
 
-// Same size as the web range thumbs (globals.css)
 const THUMB_SIZE = 16;
 
-type MultiRangeSliderProps = {
+export type MultiRangeSliderProps = {
   min: number;
   max: number;
   defaultMinValue?: number;
@@ -18,7 +18,7 @@ type MultiRangeSliderProps = {
   onUpdateMax: (max: number) => void;
 };
 
-const MultiRangeSlider = ({
+const TouchMultiRangeSlider = ({
   min,
   max,
   defaultMinValue,
@@ -165,4 +165,4 @@ const MultiRangeSlider = ({
   );
 };
 
-export default MultiRangeSlider;
+export default Platform.isTV ? TvMultiRangeSlider : TouchMultiRangeSlider;

@@ -72,13 +72,13 @@ export default function BottomNavigation() {
       >
         {navigationItems.map((item) => {
           const active = pathname === item.path;
+          const focused = isFocused === item.path;
           const IconComponent = active ? item.activeIcon : item.icon;
-          const iconColor =
-            isFocused === item.path
+          const iconColor = active
+            ? tintColor
+            : focused
               ? focusColor
-              : active
-                ? tintColor
-                : inactiveColor;
+              : inactiveColor;
 
           return (
             <Pressable
@@ -96,7 +96,13 @@ export default function BottomNavigation() {
               onFocus={() => setIsFocused(item.path)}
               onBlur={() => setIsFocused(null)}
             >
-              <View className="items-center">
+              <View
+                className={`items-center rounded-full border-2 px-5 py-2 transition duration-300 ${
+                  focused
+                    ? 'scale-110 border-white bg-white/10'
+                    : 'scale-100 border-transparent'
+                }`}
+              >
                 <IconComponent color={iconColor} width={24} height={24} />
               </View>
             </Pressable>

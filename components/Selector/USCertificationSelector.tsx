@@ -30,6 +30,7 @@ const USCertificationSelector: React.FC<USCertificationSelectorProps> = ({
   const [selectedRatings, setSelectedRatings] = useState<string[]>(() =>
     certification ? certification.split('|') : []
   );
+  const [focusedRating, setFocusedRating] = useState<string | null>(null);
 
   const certifications =
     type === 'movie' ? US_MOVIE_CERTIFICATIONS : US_TV_CERTIFICATIONS;
@@ -70,7 +71,13 @@ const USCertificationSelector: React.FC<USCertificationSelectorProps> = ({
           <Pressable
             key={rating}
             onPress={() => toggleRating(rating)}
-            className={`rounded-full px-3 py-1 ${
+            onFocus={() => setFocusedRating(rating)}
+            onBlur={() => setFocusedRating(null)}
+            className={`rounded-full border px-3 py-1 transition duration-300 ${
+              focusedRating === rating
+                ? 'scale-110 border-white'
+                : 'scale-100 border-transparent'
+            } ${
               selectedRatings.includes(rating) ? 'bg-indigo-600' : 'bg-gray-700'
             }`}
             accessibilityState={{ selected: selectedRatings.includes(rating) }}

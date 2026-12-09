@@ -1,5 +1,6 @@
 import Flag from '@app/components/Common/Flag';
 import ThemedText from '@app/components/Common/ThemedText';
+import TvDropdown from '@app/components/Common/TvDropdown';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
 import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
@@ -10,7 +11,7 @@ import { countries } from 'country-flag-icons';
 import { sortBy } from 'lodash';
 import { useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { Dropdown, type IDropdownRef } from 'react-native-element-dropdown';
 import useSWR from 'swr';
 
@@ -89,6 +90,105 @@ const RegionSelector = ({
     onChange?.(name, region?.iso_3166_1 ?? '');
   };
 
+  const data: { label: string; value: string | null; flag?: string }[] =
+    // isUserSetting && !disableAll
+    //   ? [allRegion, ...(sortedRegions ?? [])]
+    //   : sortedRegions
+    [
+      ...(isUserSetting
+        ? [
+            {
+              label: intl.formatMessage(messages.regionServerDefault, {
+                region: regionValue
+                  ? regionName(regionValue)
+                  : intl.formatMessage(messages.regionDefault),
+              }),
+              value: null,
+              flag: regionValue,
+            },
+          ]
+        : []),
+      ...(!disableAll
+        ? [
+            {
+              label: intl.formatMessage(messages.regionDefault),
+              value: isUserSetting ? 'all' : null,
+              flag: undefined,
+            },
+          ]
+        : []),
+      ...sortedRegions.map((region) => ({
+        label: region.name ?? region.english_name,
+        value: region.iso_3166_1,
+        flag: region.iso_3166_1,
+      })),
+    ];
+
+  const handleItemSelect = (item: (typeof data)[number]) => {
+    if (item.value === 'all') {
+      handleRegionSelect(allRegion);
+    } else {
+      const matchedRegion = regions?.find(
+        (region) => region.iso_3166_1 === item.value
+      );
+      handleRegionSelect(matchedRegion ?? null);
+    }
+  };
+
+  const placeholder = intl.formatMessage(messages.regionServerDefault, {
+    region: regionValue
+      ? regionName(regionValue)
+      : intl.formatMessage(messages.regionDefault),
+  });
+
+  const renderItem = (item: (typeof data)[number]) => (
+    <View
+      style={{
+        padding: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}
+    >
+      <View className="mr-2">
+        <Flag
+          className={
+            item.flag && countries.includes(item.flag)
+              ? `text-base flag:${item.flag}`
+              : 'pr-6'
+          }
+        />
+      </View>
+      <ThemedText>{item.label}</ThemedText>
+    </View>
+  );
+
+  const selectedFlag = hasSelectedFlag ? (
+    <View className="ml-3 mr-2 h-4 overflow-hidden">
+      <Flag className={`text-base flag:${value || regionValue}`} />
+    </View>
+  ) : null;
+
+  if (Platform.isTV) {
+    // The default entry (null) stands for an empty value
+    const isSelected = (item: (typeof data)[number]) =>
+      (item.value ?? '') === (value ?? '');
+
+    return (
+      <TvDropdown
+        items={data.map((item) => ({
+          key: item.value ?? '',
+          label: item.label,
+          selected: isSelected(item),
+          onPress: () => handleItemSelect(item),
+          content: renderItem(item),
+        }))}
+        label={data.find(isSelected)?.label}
+        placeholder={placeholder}
+        icon={selectedFlag ?? undefined}
+      />
+    );
+  }
+
   return (
     <Pressable
       onFocus={() => setIsFocused(true)}
@@ -98,61 +198,13 @@ const RegionSelector = ({
     >
       <Dropdown
         ref={dropdownRef}
-        data={
-          // isUserSetting && !disableAll
-          //   ? [allRegion, ...(sortedRegions ?? [])]
-          //   : sortedRegions
-          [
-            ...(isUserSetting
-              ? [
-                  {
-                    label: intl.formatMessage(messages.regionServerDefault, {
-                      region: regionValue
-                        ? regionName(regionValue)
-                        : intl.formatMessage(messages.regionDefault),
-                    }),
-                    value: null,
-                    flag: regionValue,
-                  },
-                ]
-              : []),
-            ...(!disableAll
-              ? [
-                  {
-                    label: intl.formatMessage(messages.regionDefault),
-                    value: isUserSetting ? 'all' : null,
-                    flag: undefined,
-                  },
-                ]
-              : []),
-            ...sortedRegions.map((region) => ({
-              label: region.name,
-              value: region.iso_3166_1,
-              flag: region.iso_3166_1,
-            })),
-          ]
-        }
+        data={data}
         value={value}
-        onChange={(item) => {
-          if (item.value === 'all') {
-            handleRegionSelect(allRegion);
-          } else {
-            const matchedRegion = regions?.find(
-              (region) => region.iso_3166_1 === item.value
-            );
-            handleRegionSelect(matchedRegion ?? null);
-          }
-        }}
+        onChange={handleItemSelect}
         labelField="label"
         valueField="value"
         autoScroll={false}
-        renderLeftIcon={() =>
-          hasSelectedFlag ? (
-            <View className="ml-3 mr-2 h-4 overflow-hidden">
-              <Flag className={`text-base flag:${value || regionValue}`} />
-            </View>
-          ) : null
-        }
+        renderLeftIcon={() => selectedFlag}
         renderRightIcon={() => (
           <ChevronDown color="#6b7280" width={20} height={20} />
         )}
@@ -183,31 +235,8 @@ const RegionSelector = ({
           marginLeft: hasSelectedFlag ? 0 : 12,
           lineHeight: 32,
         }}
-        renderItem={(item) => (
-          <View
-            style={{
-              padding: 8,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <View className="mr-2">
-              <Flag
-                className={
-                  item.flag && countries.includes(item.flag)
-                    ? `text-base flag:${item.flag}`
-                    : 'pr-6'
-                }
-              />
-            </View>
-            <ThemedText>{item.label}</ThemedText>
-          </View>
-        )}
-        placeholder={intl.formatMessage(messages.regionServerDefault, {
-          region: regionValue
-            ? regionName(regionValue)
-            : intl.formatMessage(messages.regionDefault),
-        })}
+        renderItem={renderItem}
+        placeholder={placeholder}
       />
     </Pressable>
   );

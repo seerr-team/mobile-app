@@ -1,11 +1,14 @@
+import TvSelect from '@app/components/Common/SimpleSelect/TvSelect';
 import ThemedText from '@app/components/Common/ThemedText';
 import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import { ChevronDown } from '@nandorojo/heroicons/24/solid';
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { Dropdown, type IDropdownRef } from 'react-native-element-dropdown';
 
-export interface SimpleSelectProps<T = { label: string; value: string }> {
+export type BaseOption = { label: string; value: string };
+
+export interface SimpleSelectProps<T extends BaseOption = BaseOption> {
   data: T[];
   value: T | string | null | undefined;
   onChange: (value: T) => void;
@@ -15,7 +18,7 @@ export interface SimpleSelectProps<T = { label: string; value: string }> {
   style?: object;
 }
 
-export default function SimpleSelect<T>({
+function DropdownSelect<T extends BaseOption>({
   data,
   value,
   onChange,
@@ -91,3 +94,5 @@ export default function SimpleSelect<T>({
     </Pressable>
   );
 }
+
+export default Platform.isTV ? TvSelect : DropdownSelect;

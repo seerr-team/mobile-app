@@ -1,4 +1,5 @@
 import ThemedText from '@app/components/Common/ThemedText';
+import TvDropdown from '@app/components/Common/TvDropdown';
 import useServerUrl from '@app/hooks/useServerUrl';
 import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
@@ -8,7 +9,7 @@ import type { Language } from '@server/lib/settings';
 import { sortBy } from 'lodash';
 import { useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import {
   type IMultiSelectRef,
   MultiSelect,
@@ -48,6 +49,7 @@ const LanguageSelector = ({
   );
   const [isFocused, setIsFocused] = useState(false);
   const dropdownRef = useRef<IMultiSelectRef>(null);
+  const [search, setSearch] = useState(''); // tv only
 
   const sortedLanguages = useMemo(() => {
     languages?.forEach((language) => {
@@ -112,6 +114,56 @@ const LanguageSelector = ({
               sortedLanguages?.some((lang) => lang.iso_639_1 === code)
             );
 
+  const placeholder =
+    selectedValues.length === 0
+      ? defaultLabel
+      : intl.formatMessage(filterMessages.originalLanguage);
+
+  const handleChange = (selected: string[]) => {
+    if (selected.length === 0) {
+      return setFieldValue(fieldName, '');
+    }
+
+    if (selected.every((v) => v === 'all')) {
+      return setFieldValue(fieldName, isUserSettings ? 'all' : '');
+    }
+
+    setFieldValue(fieldName, selected.filter((v) => v !== 'all').join('|'));
+  };
+
+  if (Platform.isTV) {
+    const query = search.trim().toLowerCase();
+
+    return (
+      <TvDropdown
+        items={options
+          .filter((option) => option.label.toLowerCase().includes(query))
+          .map((option) => {
+            const selected = selectedValues.includes(option.value);
+
+            return {
+              key: option.value,
+              label: option.label,
+              selected,
+              onPress: () =>
+                handleChange(
+                  selected
+                    ? selectedValues.filter((v) => v !== option.value)
+                    : [...selectedValues, option.value]
+                ),
+            };
+          })}
+        placeholder={placeholder}
+        search={{ value: search, onChangeText: setSearch, placeholder }}
+        onClose={() => setSearch('')}
+        chips={selectedValues.map(
+          (v) => options.find((option) => option.value === v)?.label ?? v
+        )}
+        disabled={isDisabled}
+      />
+    );
+  }
+
   return (
     <Pressable
       onFocus={() => setIsFocused(true)}
@@ -126,25 +178,8 @@ const LanguageSelector = ({
         labelField="label"
         valueField="value"
         value={selectedValues}
-        placeholder={
-          selectedValues.length === 0
-            ? defaultLabel
-            : intl.formatMessage(filterMessages.originalLanguage)
-        }
-        onChange={(selected) => {
-          if (selected.length === 0) {
-            return setFieldValue(fieldName, '');
-          }
-
-          if (selected.every((v) => v === 'all')) {
-            return setFieldValue(fieldName, isUserSettings ? 'all' : '');
-          }
-
-          setFieldValue(
-            fieldName,
-            selected.filter((v) => v !== 'all').join('|')
-          );
-        }}
+        placeholder={placeholder}
+        onChange={handleChange}
         disable={isDisabled}
         renderRightIcon={() => (
           <ChevronDown color="#6b7280" width={20} height={20} />

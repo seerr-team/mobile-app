@@ -27,7 +27,13 @@ import type { RequestResultsResponse } from '@server/interfaces/api/requestInter
 import { Link, useLocalSearchParams, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { FlatList, RefreshControl, TVFocusGuideView, View } from 'react-native';
+import {
+  FlatList,
+  Platform,
+  RefreshControl,
+  TVFocusGuideView,
+  View,
+} from 'react-native';
 import useSWRInfinite from 'swr/infinite';
 
 const messages = getSeerrMessages('components.RequestList');
@@ -80,6 +86,15 @@ const RequestList = () => {
   // AsyncStorage is async, unlike the web localStorage: wait for the saved
   // filters before fetching (and before saving over them)
   const [filterSettingsRestored, setFilterSettingsRestored] = useState(false);
+  // a lingering hasTVPreferredFocus steals focus back on remount
+  const [preferFirstItem, setPreferFirstItem] = useState(Platform.isTV);
+  const firstItemFocusProps = (index: number) =>
+    preferFirstItem && index === 0
+      ? {
+          hasTVPreferredFocus: true,
+          onFocus: () => setPreferFirstItem(false),
+        }
+      : {};
 
   // The mediaType filter (Seerr v2.6.0) came with the youtubeUrl public
   // setting, and older servers reject unknown query parameters
@@ -171,7 +186,7 @@ const RequestList = () => {
     currentPageSize,
   ]);
 
-  if (!data && !error) {
+  if (!filterSettingsRestored) {
     return (
       <View className="flex flex-1 items-center justify-center">
         <LoadingSpinner />
@@ -199,48 +214,81 @@ const RequestList = () => {
   const serviceErrors = data?.[0]?.serviceErrors;
 
   return (
-    <FlatList
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName="pb-4"
-      contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
-      className="px-2"
-      refreshControl={
-        <RefreshControl
-          refreshing={!data && !error}
-          progressViewOffset={topBarHeight}
-          onRefresh={() => {
-            revalidate();
-          }}
-          colors={['white']}
-          progressBackgroundColor={'black'}
-        />
-      }
-      ListHeaderComponent={
-        <>
-          <View className="flex flex-col justify-between lg:flex-row lg:items-end">
-            <Header
-              subtext={
-                pathname.startsWith('/profile') ? (
-                  <Link href={`/profile`} className="hover:underline">
-                    <ThemedText>{currentUser?.displayName}</ThemedText>
-                  </Link>
-                ) : searchParams.userId ? (
-                  <Link href={`/users/${user?.id}`} className="hover:underline">
-                    <ThemedText>{user?.displayName}</ThemedText>
-                  </Link>
-                ) : (
-                  ''
-                )
-              }
-            >
-              {intl.formatMessage(messages.requests)}
-            </Header>
-            <View className="mx-2 flex flex-col sm:flex-row lg:mb-4 lg:flex-1">
-              {hasMediaTypeFilter && (
+    <TVFocusGuideView autoFocus style={{ flex: 1 }}>
+      <FlatList
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="pb-4"
+        contentContainerStyle={{ paddingTop: topBarHeight }}
+        fadingEdgeLength={topBarFadingEdge}
+        className="px-2"
+        refreshControl={
+          <RefreshControl
+            refreshing={false}
+            progressViewOffset={topBarHeight}
+            onRefresh={() => {
+              revalidate();
+            }}
+            colors={['white']}
+            progressBackgroundColor={'black'}
+          />
+        }
+        ListHeaderComponent={
+          <>
+            <View className="flex flex-col justify-between lg:flex-row lg:items-end">
+              <Header
+                subtext={
+                  pathname.startsWith('/profile') ? (
+                    <Link href={`/profile`} className="hover:underline">
+                      <ThemedText>{currentUser?.displayName}</ThemedText>
+                    </Link>
+                  ) : searchParams.userId ? (
+                    <Link
+                      href={`/users/${user?.id}`}
+                      className="hover:underline"
+                    >
+                      <ThemedText>{user?.displayName}</ThemedText>
+                    </Link>
+                  ) : (
+                    ''
+                  )
+                }
+              >
+                {intl.formatMessage(messages.requests)}
+              </Header>
+              <View className="mx-2 flex flex-col sm:flex-row lg:mb-4 lg:flex-1">
+                {hasMediaTypeFilter && (
+                  <View className="mb-2 flex flex-row sm:mb-0 sm:mr-2 sm:flex-1">
+                    <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
+                      <CircleStack color="#f3f4f6" width={24} height={24} />
+                    </View>
+                    <View className="flex-1">
+                      <SimpleSelect
+                        data={[
+                          {
+                            label: intl.formatMessage(globalMessages.all),
+                            value: 'all',
+                          },
+                          {
+                            label: intl.formatMessage(globalMessages.movies),
+                            value: 'movie',
+                          },
+                          {
+                            label: intl.formatMessage(globalMessages.tvshows),
+                            value: 'tv',
+                          },
+                        ]}
+                        value={currentMediaType}
+                        onChange={(item) =>
+                          setCurrentMediaType(item.value as MediaType)
+                        }
+                        style={selectStyle}
+                      />
+                    </View>
+                  </View>
+                )}
                 <View className="mb-2 flex flex-row sm:mb-0 sm:mr-2 sm:flex-1">
                   <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
-                    <CircleStack color="#f3f4f6" width={24} height={24} />
+                    <Funnel color="#f3f4f6" width={24} height={24} />
                   </View>
                   <View className="flex-1">
                     <SimpleSelect
@@ -250,190 +298,166 @@ const RequestList = () => {
                           value: 'all',
                         },
                         {
-                          label: intl.formatMessage(globalMessages.movies),
-                          value: 'movie',
+                          label: intl.formatMessage(globalMessages.pending),
+                          value: 'pending',
                         },
                         {
-                          label: intl.formatMessage(globalMessages.tvshows),
-                          value: 'tv',
+                          label: intl.formatMessage(globalMessages.approved),
+                          value: 'approved',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.completed),
+                          value: 'completed',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.processing),
+                          value: 'processing',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.failed),
+                          value: 'failed',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.available),
+                          value: 'available',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.unavailable),
+                          value: 'unavailable',
+                        },
+                        {
+                          label: intl.formatMessage(globalMessages.deleted),
+                          value: 'deleted',
                         },
                       ]}
-                      value={currentMediaType}
+                      value={currentFilter}
                       onChange={(item) =>
-                        setCurrentMediaType(item.value as MediaType)
+                        setCurrentFilter(item.value as Filter)
                       }
                       style={selectStyle}
                     />
                   </View>
                 </View>
-              )}
-              <View className="mb-2 flex flex-row sm:mb-0 sm:mr-2 sm:flex-1">
-                <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
-                  <Funnel color="#f3f4f6" width={24} height={24} />
+                <View className="mb-2 flex flex-row sm:mb-0 sm:flex-1">
+                  <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
+                    <Bars3BottomLeft color="#f3f4f6" width={24} height={24} />
+                  </View>
+                  <View className="flex-1">
+                    <SimpleSelect
+                      data={[
+                        {
+                          label: intl.formatMessage(messages.sortAdded),
+                          value: 'added',
+                        },
+                        {
+                          label: intl.formatMessage(messages.sortModified),
+                          value: 'modified',
+                        },
+                      ]}
+                      value={currentSort}
+                      onChange={(item) => setCurrentSort(item.value as Sort)}
+                      style={{ borderRadius: 0, borderRightWidth: 0 }}
+                    />
+                  </View>
+                  <Tooltip content={intl.formatMessage(messages.sortDirection)}>
+                    <Button
+                      forceClassName="items-center justify-center rounded-r-md border border-gray-500 bg-gray-800 px-3 focus:border-blue-500"
+                      onClick={() =>
+                        setCurrentSortDirection(
+                          currentSortDirection === 'asc' ? 'desc' : 'asc'
+                        )
+                      }
+                      pressableProps={{
+                        accessibilityLabel: intl.formatMessage(
+                          messages.sortDirection
+                        ),
+                      }}
+                    >
+                      {currentSortDirection === 'asc' ? (
+                        <ArrowUp color="#6b7280" width={24} height={24} />
+                      ) : (
+                        <ArrowDown color="#6b7280" width={24} height={24} />
+                      )}
+                    </Button>
+                  </Tooltip>
                 </View>
-                <View className="flex-1">
-                  <SimpleSelect
-                    data={[
-                      {
-                        label: intl.formatMessage(globalMessages.all),
-                        value: 'all',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.pending),
-                        value: 'pending',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.approved),
-                        value: 'approved',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.completed),
-                        value: 'completed',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.processing),
-                        value: 'processing',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.failed),
-                        value: 'failed',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.available),
-                        value: 'available',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.unavailable),
-                        value: 'unavailable',
-                      },
-                      {
-                        label: intl.formatMessage(globalMessages.deleted),
-                        value: 'deleted',
-                      },
-                    ]}
-                    value={currentFilter}
-                    onChange={(item) => setCurrentFilter(item.value as Filter)}
-                    style={selectStyle}
-                  />
-                </View>
-              </View>
-              <View className="mb-2 flex flex-row sm:mb-0 sm:flex-1">
-                <View className="items-center justify-center rounded-l-md border border-r-0 border-gray-500 bg-gray-800 px-3">
-                  <Bars3BottomLeft color="#f3f4f6" width={24} height={24} />
-                </View>
-                <View className="flex-1">
-                  <SimpleSelect
-                    data={[
-                      {
-                        label: intl.formatMessage(messages.sortAdded),
-                        value: 'added',
-                      },
-                      {
-                        label: intl.formatMessage(messages.sortModified),
-                        value: 'modified',
-                      },
-                    ]}
-                    value={currentSort}
-                    onChange={(item) => setCurrentSort(item.value as Sort)}
-                    style={{ borderRadius: 0, borderRightWidth: 0 }}
-                  />
-                </View>
-                <Tooltip content={intl.formatMessage(messages.sortDirection)}>
-                  <Button
-                    forceClassName="items-center justify-center rounded-r-md border border-gray-500 bg-gray-800 px-3"
-                    onClick={() =>
-                      setCurrentSortDirection(
-                        currentSortDirection === 'asc' ? 'desc' : 'asc'
-                      )
-                    }
-                    pressableProps={{
-                      accessibilityLabel: intl.formatMessage(
-                        messages.sortDirection
-                      ),
-                    }}
-                  >
-                    {currentSortDirection === 'asc' ? (
-                      <ArrowUp color="#6b7280" width={24} height={24} />
-                    ) : (
-                      <ArrowDown color="#6b7280" width={24} height={24} />
-                    )}
-                  </Button>
-                </Tooltip>
               </View>
             </View>
-          </View>
 
-          {serviceErrors &&
-            (serviceErrors.radarr.length > 0 ||
-              serviceErrors.sonarr.length > 0) &&
-            (hasPermission(Permission.MANAGE_REQUESTS) ||
-              hasPermission(Permission.REQUEST_ADVANCED)) && (
-              // `service-error-banner` from the web globals.css
-              <View className="mx-2 mt-2 flex flex-row items-center gap-2 rounded-md border border-yellow-500 bg-yellow-500/20 px-3 py-2">
-                <ExclamationTriangle color="#fef08a" width={20} height={20} />
-                <ThemedText className="flex-shrink text-sm text-yellow-200">
-                  {intl.formatMessage(messages.unableToConnect, {
-                    services: [
-                      ...serviceErrors.radarr.map((s) => s.name),
-                      ...serviceErrors.sonarr.map((s) => s.name),
-                    ].join(', '),
-                  })}
-                </ThemedText>
-              </View>
-            )}
-        </>
-      }
-      data={requests}
-      keyExtractor={(request) => `request-list-${request.id}`}
-      renderItem={({ item: request }) => (
-        <TVFocusGuideView autoFocus>
-          <View className="px-2 pt-4">
-            <RequestItem
-              request={request}
-              revalidateList={() => revalidate()}
-            />
-          </View>
-        </TVFocusGuideView>
-      )}
-      ListEmptyComponent={
-        data ? (
-          <View className="mt-4 flex w-full flex-col items-center justify-center py-24 text-white">
-            <ThemedText className="text-2xl text-gray-400">
-              {intl.formatMessage(globalMessages.noresults)}
-            </ThemedText>
-            {(currentFilter !== Filter.ALL ||
-              currentMediaType !== Filter.ALL) && (
-              <View className="mt-4">
-                <Button
-                  buttonType="primary"
-                  onClick={() => {
-                    setCurrentFilter(Filter.ALL);
-                    setCurrentMediaType(Filter.ALL);
-                  }}
-                >
-                  {intl.formatMessage(messages.showallrequests)}
-                </Button>
-              </View>
-            )}
-          </View>
-        ) : undefined
-      }
-      // Replaces the web pagination (previous/next buttons and page size):
-      // the next page loads when the end of the list gets close
-      onEndReached={() => {
-        if (!isLoadingMore && !isReachingEnd && !error) {
-          setSize(size + 1);
+            {serviceErrors &&
+              (serviceErrors.radarr.length > 0 ||
+                serviceErrors.sonarr.length > 0) &&
+              (hasPermission(Permission.MANAGE_REQUESTS) ||
+                hasPermission(Permission.REQUEST_ADVANCED)) && (
+                <View className="mx-2 mt-2 flex flex-row items-center gap-2 rounded-md border border-yellow-500 bg-yellow-500/20 px-3 py-2">
+                  <ExclamationTriangle color="#fef08a" width={20} height={20} />
+                  <ThemedText className="flex-shrink text-sm text-yellow-200">
+                    {intl.formatMessage(messages.unableToConnect, {
+                      services: [
+                        ...serviceErrors.radarr.map((s) => s.name),
+                        ...serviceErrors.sonarr.map((s) => s.name),
+                      ].join(', '),
+                    })}
+                  </ThemedText>
+                </View>
+              )}
+          </>
         }
-      }}
-      onEndReachedThreshold={0.8}
-      ListFooterComponent={
-        isLoadingMore ? (
-          <View className="py-4">
-            <LoadingSpinner />
-          </View>
-        ) : undefined
-      }
-    />
+        data={requests}
+        keyExtractor={(request) => `request-list-${request.id}`}
+        renderItem={({ item: request, index }) => (
+          <TVFocusGuideView autoFocus trapFocusLeft trapFocusRight>
+            <View className="px-2 pt-4">
+              <RequestItem
+                request={request}
+                revalidateList={() => revalidate()}
+                {...firstItemFocusProps(index)}
+              />
+            </View>
+          </TVFocusGuideView>
+        )}
+        ListEmptyComponent={
+          data ? (
+            <View className="mt-4 flex w-full flex-col items-center justify-center py-24 text-white">
+              <ThemedText className="text-2xl text-gray-400">
+                {intl.formatMessage(globalMessages.noresults)}
+              </ThemedText>
+              {(currentFilter !== Filter.ALL ||
+                currentMediaType !== Filter.ALL) && (
+                <View className="mt-4">
+                  <Button
+                    buttonType="primary"
+                    onClick={() => {
+                      setCurrentFilter(Filter.ALL);
+                      setCurrentMediaType(Filter.ALL);
+                    }}
+                  >
+                    {intl.formatMessage(messages.showallrequests)}
+                  </Button>
+                </View>
+              )}
+            </View>
+          ) : !error ? (
+            <View className="py-24">
+              <LoadingSpinner />
+            </View>
+          ) : undefined
+        }
+        onEndReached={() => {
+          if (data && !isLoadingMore && !isReachingEnd && !error) {
+            setSize(size + 1);
+          }
+        }}
+        onEndReachedThreshold={0.8}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View className="py-4">
+              <LoadingSpinner />
+            </View>
+          ) : undefined
+        }
+      />
+    </TVFocusGuideView>
   );
 };
 

@@ -1,3 +1,4 @@
+import SliderTitleLink from '@app/components/Common/SliderTitleLink';
 import ThemedText from '@app/components/Common/ThemedText';
 import ShowMoreCard from '@app/components/MediaSlider/ShowMoreCard';
 import PersonCard from '@app/components/PersonCard';
@@ -7,7 +8,6 @@ import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
 import { VisibilitySensor } from '@futurejj/react-native-visibility-sensor';
-import { ArrowRightCircle } from '@nandorojo/heroicons/24/outline';
 import { MediaStatus } from '@server/constants/media';
 import { Permission } from '@server/lib/permissions';
 import type {
@@ -15,9 +15,8 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
-import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import useSWRInfinite from 'swr/infinite';
 
 interface MixedResult {
@@ -196,16 +195,7 @@ const MediaSlider = ({
     <VisibilitySensor onChange={setIsVisible}>
       <View className="mb-4 mt-6 px-4">
         {linkUrl ? (
-          <Link href={linkUrl} asChild>
-            <Pressable className="group">
-              <View className="flex min-w-0 flex-row items-center gap-2">
-                <ThemedText className="truncate text-2xl font-bold text-white group-focus:text-gray-400">
-                  {title}
-                </ThemedText>
-                <ArrowRightCircle className="text-white group-focus:text-gray-400" />
-              </View>
-            </Pressable>
-          </Link>
+          <SliderTitleLink title={title} href={linkUrl} />
         ) : (
           <View>
             <ThemedText>{title}</ThemedText>

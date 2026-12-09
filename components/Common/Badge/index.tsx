@@ -22,6 +22,7 @@ const Badge = (
   ref?: React.Ref<HTMLElement>
 ) => {
   const [isWrapped, setIsWrapped] = useState(false);
+  const [isFocused, setFocused] = useState(false);
 
   const badgeStyle = [
     'px-2 inline-flex text-xs leading-5 font-semibold rounded-full whitespace-nowrap',
@@ -85,6 +86,9 @@ const Badge = (
   if (isWrapped) {
     badgeStyle.push('w-full');
   }
+  if (isFocused) {
+    badgeStyle.push('!border-white');
+  }
 
   const Element = element ?? ThemedText;
   const props = {
@@ -103,6 +107,11 @@ const Badge = (
         onPress={() => {
           Linking.openURL(href as string);
         }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className={`transition duration-300 ${
+          isFocused ? 'scale-110' : 'scale-100'
+        }`}
       >
         <Element {...props}>{children}</Element>
       </Pressable>

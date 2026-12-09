@@ -1,15 +1,17 @@
 import ThemedText from '@app/components/Common/ThemedText';
 import { XMark } from '@nandorojo/heroicons/24/outline';
-import { createContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
   Easing,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   TVFocusGuideView,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -57,6 +59,10 @@ const SlideOverPanel = ({
     () => new Animated.Value(Dimensions.get('window').width)
   );
   const contextValue = useMemo(() => ({ setScrollEnabled }), []);
+  // react-native-tvos adds requestTVFocus to View instances (untyped)
+  const contentRef = useRef<ViewInstance & { requestTVFocus?: () => void }>(
+    null
+  );
 
   useEffect(() => {
     Animated.timing(translateX, {
@@ -66,6 +72,12 @@ const SlideOverPanel = ({
       useNativeDriver: true,
     }).start();
   }, [translateX]);
+
+  useEffect(() => {
+    if (Platform.isTV) {
+      contentRef.current?.requestTVFocus?.();
+    }
+  }, []);
 
   return (
     <View className="flex-1 overflow-hidden bg-gray-800/70">
@@ -121,7 +133,10 @@ const SlideOverPanel = ({
             contentContainerClassName="px-4 py-6"
           >
             <SlideOverContext.Provider value={contextValue}>
-              {children}
+              {/* not collapsable: a flattened view can't take focus commands */}
+              <View ref={contentRef} collapsable={false}>
+                {children}
+              </View>
             </SlideOverContext.Provider>
           </ScrollView>
         </TVFocusGuideView>

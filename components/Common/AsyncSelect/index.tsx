@@ -1,12 +1,13 @@
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
+import TvDropdown from '@app/components/Common/TvDropdown';
 import useDebouncedState from '@app/hooks/useDebouncedState';
 import { dropdownContainerMargins } from '@app/utils/dropdownHelpers';
 import { ChevronDown, XMark } from '@nandorojo/heroicons/24/outline';
 import uniqBy from 'lodash.uniqby';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import {
   Dropdown,
   type IDropdownRef,
@@ -56,8 +57,8 @@ const toArray = <Option,>(
 
 /**
  * Mobile counterpart of react-select's AsyncSelect (used by the web app),
- * built on react-native-element-dropdown. Only the props used by Seerr are
- * supported.
+ * built on react-native-element-dropdown (Common/TvDropdown on TV). Only the
+ * props used by Seerr are supported.
  */
 export default function AsyncSelect<Option extends BaseOption>({
   isMulti = false,
@@ -163,6 +164,56 @@ export default function AsyncSelect<Option extends BaseOption>({
 
   const isSearching = isLoading || inputValue !== debouncedInputValue;
   const emptyMessage = noOptionsMessage?.({ inputValue });
+
+  if (Platform.isTV) {
+    const isSelected = (option: Option) =>
+      selected.some((o) => String(o.value) === String(option.value));
+    const optionValues = options.map((o) => String(o.value));
+    // The chips can't take the focus, so without a search all the selected
+    // values are listed, to be removed from the list
+    const items = uniqBy(
+      [
+        ...(debouncedInputValue
+          ? selected.filter((o) => optionValues.includes(String(o.value)))
+          : selected),
+        ...options,
+      ],
+      (o) => String(o.value)
+    );
+
+    const toggle = (option: Option) => {
+      if (isMulti) {
+        handleChange(
+          isSelected(option)
+            ? selected.filter((o) => String(o.value) !== String(option.value))
+            : [...selected, option]
+        );
+      } else if (!isSelected(option)) {
+        handleChange([option]);
+      } else if (isClearable) {
+        handleChange([]);
+      }
+    };
+
+    return (
+      <TvDropdown
+        items={items.map((option) => ({
+          key: String(option.value),
+          label: option.label,
+          selected: isSelected(option),
+          onPress: () => toggle(option),
+        }))}
+        label={isMulti ? undefined : selected[0]?.label}
+        placeholder={placeholder}
+        chips={isMulti ? selected.map((o) => o.label) : undefined}
+        search={{ value: inputValue, onChangeText: setInputValue, placeholder }}
+        loading={isSearching}
+        emptyMessage={emptyMessage}
+        onClose={() => setInputValue('')}
+        disabled={isDisabled}
+      />
+    );
+  }
 
   const commonProps = {
     data,

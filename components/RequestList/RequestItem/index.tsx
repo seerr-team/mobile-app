@@ -304,9 +304,16 @@ const RequestItemError = ({
 interface RequestItemProps {
   request: RequestResultsResponse['results'][number];
   revalidateList: () => void;
+  hasTVPreferredFocus?: boolean;
+  onFocus?: () => void;
 }
 
-const RequestItem = ({ request, revalidateList }: RequestItemProps) => {
+const RequestItem = ({
+  request,
+  revalidateList,
+  hasTVPreferredFocus,
+  onFocus,
+}: RequestItemProps) => {
   const serverUrl = useServerUrl();
   // const { ref, inView } = useInView({
   //   triggerOnce: true,
@@ -315,6 +322,7 @@ const RequestItem = ({ request, revalidateList }: RequestItemProps) => {
   const intl = useIntl();
   const { user, hasPermission } = useUser();
   const [showEditModal, setShowEditModal] = useState(false);
+  const [isFocused, setFocused] = useState(false);
   const url =
     request.type === 'movie'
       ? `/api/v1/movie/${request.media.tmdbId}`
@@ -443,7 +451,11 @@ const RequestItem = ({ request, revalidateList }: RequestItemProps) => {
           setShowEditModal(false);
         }}
       />
-      <View className="relative flex w-full flex-col justify-between overflow-hidden rounded-xl border border-gray-700 bg-gray-800 py-2 shadow-md xl:h-28 xl:flex-row">
+      <View
+        className={`relative flex w-full flex-col justify-between overflow-hidden rounded-xl border bg-gray-800 py-2 shadow-md transition duration-300 xl:h-28 xl:flex-row ${
+          isFocused ? 'border-indigo-500' : 'border-gray-700'
+        }`}
+      >
         {title.backdropPath && (
           <View className="absolute inset-0 z-0 w-full xl:w-2/3">
             <CachedImage
@@ -477,7 +489,15 @@ const RequestItem = ({ request, revalidateList }: RequestItemProps) => {
               }
               asChild
             >
-              <Pressable className="relative w-12 flex-shrink-0 overflow-hidden rounded-md">
+              <Pressable
+                className="relative w-12 flex-shrink-0 overflow-hidden rounded-md"
+                hasTVPreferredFocus={hasTVPreferredFocus}
+                onFocus={() => {
+                  setFocused(true);
+                  onFocus?.();
+                }}
+                onBlur={() => setFocused(false)}
+              >
                 <CachedImage
                   type="tmdb"
                   src={
