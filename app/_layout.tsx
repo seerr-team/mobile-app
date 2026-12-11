@@ -227,7 +227,7 @@ function RootLayout() {
           <UserDropdown blurTarget={blurTargetRef} />
         </TVFocusGuideView>
       )}
-      {user && <BottomNavigation />}
+      {user && <BottomNavigation blurTarget={blurTargetRef} />}
     </View>
   );
 
