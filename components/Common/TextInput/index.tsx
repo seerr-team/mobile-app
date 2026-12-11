@@ -1,7 +1,15 @@
-import { TextInput as RNTextInput, type TextInputProps } from 'react-native';
+import type { Ref } from 'react';
+import {
+  TextInput as RNTextInput,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 import { twMerge } from 'tailwind-merge';
 
-export default function TextInput({ className, ...rest }: TextInputProps) {
+export default function TextInput({
+  className,
+  ...rest
+}: TextInputProps & { ref?: Ref<TextInputInstance> }) {
   return (
     <RNTextInput
       className={twMerge(

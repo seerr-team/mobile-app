@@ -13,8 +13,9 @@ import { ApiErrorCode } from '@server/constants/error';
 import { MediaServerType, ServerType } from '@server/constants/server';
 import axios from 'axios';
 import { Formik } from 'formik';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
+import type { TextInputInstance } from 'react-native';
 import { Keyboard, Linking, Pressable, View } from 'react-native';
 import * as Yup from 'yup';
 
@@ -31,6 +32,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
   const intl = useIntl();
   const settings = useSettings();
   const [showQuickConnect, setShowQuickConnect] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   const mediaServerFormatValues = {
     mediaServerName:
@@ -133,6 +135,8 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
                       placeholder={intl.formatMessage(messages.username)}
                       autoCapitalize="none"
                       autoComplete="username"
+                      returnKeyType="next"
+                      onSubmitEditing={() => passwordRef.current?.focus()}
                     />
                   </View>
                   {touched.username && values.username.match(/\s$/) && (
@@ -155,6 +159,7 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
                 <View className="mb-2 mt-1">
                   <View className="flex max-w-lg rounded-md shadow-sm">
                     <TextInput
+                      ref={passwordRef}
                       onChangeText={handleChange('password')}
                       onBlur={handleBlur('password')}
                       value={values.password}
@@ -162,6 +167,8 @@ const JellyfinLogin = ({ revalidate, serverType }: JellyfinLoginProps) => {
                       autoCapitalize="none"
                       autoComplete="current-password"
                       secureTextEntry
+                      returnKeyType="done"
+                      onSubmitEditing={() => handleSubmit()}
                     />
                   </View>
                   <View className="flex flex-row">

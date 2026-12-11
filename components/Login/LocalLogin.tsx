@@ -12,8 +12,9 @@ import { Formik } from 'formik';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
 import axios, { isAxiosError } from 'axios';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
+import type { TextInputInstance } from 'react-native';
 import { Keyboard, View } from 'react-native';
 import * as Yup from 'yup';
 
@@ -28,6 +29,7 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
   const intl = useIntl();
   const settings = useSettings();
   const [loginError, setLoginError] = useState<string | null>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   const LoginSchema = Yup.object().shape({
     email: Yup.string().required(
@@ -101,6 +103,8 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
                     autoCapitalize="none"
                     autoComplete="username"
                     placeholder={intl.formatMessage(messages.email)}
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordRef.current?.focus()}
                   />
                 </View>
                 {touched.email && values.email.match(/\s$/) && (
@@ -138,6 +142,7 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
               <View className="mb-2 mt-1">
                 <View className="form-input-field">
                   <TextInput
+                    ref={passwordRef}
                     onChangeText={handleChange('password')}
                     onBlur={handleBlur('password')}
                     value={values.password}
@@ -145,6 +150,8 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
                     autoComplete="current-password"
                     secureTextEntry
                     placeholder={intl.formatMessage(messages.password)}
+                    returnKeyType="done"
+                    onSubmitEditing={() => handleSubmit()}
                   />
                 </View>
                 <View className="flex flex-row">

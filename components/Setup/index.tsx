@@ -128,6 +128,7 @@ export default function Setup() {
                 placeholder="https://example.com"
                 autoCapitalize="none"
                 autoCorrect={false}
+                onSubmitEditing={() => checkServer(inputUrl)}
               />
               {error === ConnectionErrorType.SERVER_NOT_REACHABLE && (
                 <ThemedText className="mt-1.5 text-red-500">

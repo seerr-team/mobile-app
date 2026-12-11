@@ -156,14 +156,13 @@ const Modal = ({
               className="w-full"
               contentContainerClassName="flex justify-center items-center flex-grow"
             >
-              {/* inside the content, so that taps around the dialog reach it */}
               {background}
               <TVFocusGuideView
                 autoFocus
                 className="hide-scrollbar relative inline-block w-full scale-100 overflow-hidden border border-gray-700 bg-gray-800 text-left opacity-100 transition-all sm:my-8 sm:max-w-3xl sm:rounded-lg"
                 style={{
-                  paddingTop: insets.top,
-                  paddingBottom: insets.bottom,
+                  paddingTop: insets.top + 16,
+                  paddingBottom: insets.bottom + 16,
                 }}
               >
                 {backdrop && (
