@@ -1,6 +1,7 @@
 import LogoStacked from '@app/assets/images/logo_stacked.png';
 import Button from '@app/components/Common/Button';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
+import Modal from '@app/components/Common/Modal';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
 import useServerUrl from '@app/hooks/useServerUrl';
@@ -13,6 +14,7 @@ import {
   minimumServerVersion,
   ServerConnectionError,
 } from '@app/utils/serverSettings';
+import { ExclamationTriangle } from '@nandorojo/heroicons/24/outline';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -145,17 +147,12 @@ export default function Setup() {
                   Specified server is not a Seerr server
                 </ThemedText>
               )}
-              {error === ConnectionErrorType.SERVER_NOT_UPTODATE && (
-                <ThemedText className="mt-1.5 text-red-500">
-                  Server is not up-to-date. Minimum version required:{' '}
-                  {minimumServerVersion}
-                </ThemedText>
-              )}
-              {errorDescription && (
-                <ThemedText className="mt-1 text-xs text-red-500">
-                  {errorDescription}
-                </ThemedText>
-              )}
+              {errorDescription &&
+                error !== ConnectionErrorType.SERVER_NOT_UPTODATE && (
+                  <ThemedText className="mt-1 text-xs text-red-500">
+                    {errorDescription}
+                  </ThemedText>
+                )}
             </View>
             <View className="mt-8 flex border-t border-gray-700 pt-5">
               <Button
@@ -169,6 +166,39 @@ export default function Setup() {
           </View>
         </View>
       </ScrollView>
+      <NotUpToDateModal
+        isOpen={error === ConnectionErrorType.SERVER_NOT_UPTODATE}
+        onClose={() => {
+          setError(null);
+          setErrorDescription(null);
+        }}
+      />
     </KeyboardAvoidingView>
+  );
+}
+
+function NotUpToDateModal({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal show={isOpen} onOk={onClose} title="Server Not Up-to-Date">
+      <ExclamationTriangle
+        width={32}
+        height={32}
+        color="#eab308"
+        className="mb-2"
+      />
+      <ThemedText className="mb-4">
+        The server you are trying to connect to is not up-to-date.{'\n'}
+        Ask your server administrator to update it to the latest version.
+      </ThemedText>
+      <ThemedText className="text-sm text-gray-400">
+        Minimum server version required: {minimumServerVersion}
+      </ThemedText>
+    </Modal>
   );
 }

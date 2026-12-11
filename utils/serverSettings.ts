@@ -4,7 +4,7 @@ import type {
 } from '@server/interfaces/api/settingsInterfaces';
 import axios, { type AxiosError, isAxiosError } from 'axios';
 
-export const minimumServerVersion = '2.4.0';
+export const minimumServerVersion = '3.2.0';
 
 export enum ConnectionErrorType {
   SERVER_NOT_REACHABLE = 'SERVER_NOT_REACHABLE',
@@ -84,9 +84,9 @@ export async function getServerSettings(
   if (!data?.initialized) {
     throw new ServerConnectionError(ConnectionErrorType.SERVER_NOT_INITIALIZED);
   }
-  // if (!(await isServerUpToDate(serverUrl))) {
-  //   throw new ServerConnectionError(ConnectionErrorType.SERVER_NOT_UPTODATE);
-  // }
+  if (!(await isServerUpToDate(serverUrl))) {
+    throw new ServerConnectionError(ConnectionErrorType.SERVER_NOT_UPTODATE);
+  }
 
   return data;
 }
