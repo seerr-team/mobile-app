@@ -40,7 +40,6 @@
     "components/Common/ThemedText/index.tsx",
     "components/Common/TvDropdown/index.tsx",
     "components/ToastContainer/index.tsx",
-    "hooks/useOrientation.ts",
     "hooks/useServerUrl.ts",
     "store/appSettingsSlice.ts",
     "store/index.ts",

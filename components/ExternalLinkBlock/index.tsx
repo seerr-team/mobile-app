@@ -24,6 +24,7 @@ interface ExternalLinkBlockProps {
   imdbId?: string;
   rtUrl?: string;
   mediaUrl?: string;
+  className?: string;
 }
 
 const ExternalLinkBlock = ({
@@ -33,12 +34,15 @@ const ExternalLinkBlock = ({
   imdbId,
   rtUrl,
   mediaUrl,
+  className = '',
 }: ExternalLinkBlockProps) => {
   const settings = useSettings();
   const { locale } = useLocale();
 
   return (
-    <View className="flex w-full flex-row items-center justify-center gap-4 space-x-5">
+    <View
+      className={`flex w-full flex-row items-center justify-center gap-4 space-x-5 ${className}`}
+    >
       {mediaUrl && (
         <Pressable
           className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"

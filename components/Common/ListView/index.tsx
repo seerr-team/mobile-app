@@ -44,6 +44,7 @@ type ListViewProps = {
   mutateParent?: () => void;
   header?: React.ReactElement;
   focusFirstItem?: boolean;
+  scrollEnabled?: boolean;
   children?: React.ReactElement<{
     hasTVPreferredFocus?: boolean;
     onFocus?: () => void;
@@ -60,6 +61,7 @@ const ListView = ({
   mutateParent,
   header,
   focusFirstItem = false,
+  scrollEnabled = true,
   children,
 }: ListViewProps) => {
   const intl = useIntl();
@@ -230,11 +232,12 @@ const ListView = ({
           keyExtractor={(_, index) => String(index)}
           numColumns={numColumns}
           horizontal={false}
+          scrollEnabled={scrollEnabled}
           contentContainerStyle={{
             alignItems: 'stretch',
-            paddingTop: topBarHeight,
+            paddingTop: scrollEnabled ? topBarHeight : 0,
           }}
-          fadingEdgeLength={topBarFadingEdge}
+          fadingEdgeLength={scrollEnabled ? topBarFadingEdge : undefined}
           initialNumToRender={portrait ? 10 : 3}
           maxToRenderPerBatch={portrait ? 10 : 2}
           onEndReached={isLoading ? undefined : onScrollBottom}

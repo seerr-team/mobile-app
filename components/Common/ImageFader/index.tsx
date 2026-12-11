@@ -69,7 +69,9 @@ const ImageFader = ({
       {...props}
     >
       <CrossfadeImage
-        source={getImageUrl(backgroundImages[activeIndex])}
+        source={getImageUrl(
+          backgroundImages[activeIndex % backgroundImages.length]
+        )}
         className="absolute inset-0 h-full w-full"
         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         resizeMode="cover"
