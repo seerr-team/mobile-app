@@ -41,7 +41,7 @@ const ExternalLinkBlock = ({
     <View className="flex w-full flex-row items-center justify-center gap-4 space-x-5">
       {mediaUrl && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() => Linking.openURL(mediaUrl)}
         >
           {settings.currentSettings.mediaServerType === MediaServerType.PLEX ? (
@@ -68,7 +68,7 @@ const ExternalLinkBlock = ({
       )}
       {tmdbId && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() =>
             Linking.openURL(
               `https://www.themoviedb.org/${mediaType}/${tmdbId}?language=${locale}`
@@ -84,7 +84,7 @@ const ExternalLinkBlock = ({
       )}
       {tvdbId && mediaType === MediaType.TV && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() =>
             Linking.openURL(`http://www.thetvdb.com/?tab=series&id=${tvdbId}`)
           }
@@ -98,7 +98,7 @@ const ExternalLinkBlock = ({
       )}
       {imdbId && mediaType !== 'person' && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() =>
             Linking.openURL(`https://www.imdb.com/title/${imdbId}`)
           }
@@ -112,7 +112,7 @@ const ExternalLinkBlock = ({
       )}
       {imdbId && mediaType === 'person' && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() => Linking.openURL(`https://www.imdb.com/name/${imdbId}`)}
         >
           <Image
@@ -124,7 +124,7 @@ const ExternalLinkBlock = ({
       )}
       {rtUrl && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() => Linking.openURL(rtUrl)}
         >
           <Image
@@ -136,7 +136,7 @@ const ExternalLinkBlock = ({
       )}
       {imdbId && mediaType !== 'person' && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() =>
             Linking.openURL(
               `https://trakt.tv/${mediaType === 'movie' ? 'movies' : 'shows'}/${imdbId}`
@@ -152,7 +152,7 @@ const ExternalLinkBlock = ({
       )}
       {imdbId && mediaType !== 'person' && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() =>
             Linking.openURL(
               `https://api.simkl.com/redirect?to=Simkl&imdb=${encodeURIComponent(
@@ -171,7 +171,7 @@ const ExternalLinkBlock = ({
       )}
       {tmdbId && mediaType === MediaType.MOVIE && (
         <Pressable
-          className="opacity-50 transition duration-300 hover:opacity-100"
+          className="opacity-50 transition duration-300 hover:opacity-100 focus:opacity-100"
           onPress={() =>
             Linking.openURL(`https://letterboxd.com/tmdb/${tmdbId}`)
           }

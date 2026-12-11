@@ -16,7 +16,7 @@ import type {
   PersonResult,
   TvResult,
 } from '@server/models/Search';
-import { useState } from 'react';
+import { cloneElement, useState } from 'react';
 import { useIntl } from 'react-intl';
 import {
   FlatList,
@@ -40,10 +40,14 @@ type ListViewProps = {
   isEmpty?: boolean;
   isLoading?: boolean;
   isReachingEnd?: boolean;
-  onScrollBottom: () => void;
+  onScrollBottom?: () => void;
   mutateParent?: () => void;
   header?: React.ReactElement;
   focusFirstItem?: boolean;
+  children?: React.ReactElement<{
+    hasTVPreferredFocus?: boolean;
+    onFocus?: () => void;
+  }>[];
 };
 
 const ListView = ({
@@ -56,6 +60,7 @@ const ListView = ({
   mutateParent,
   header,
   focusFirstItem = false,
+  children,
 }: ListViewProps) => {
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
@@ -187,6 +192,11 @@ const ListView = ({
           </View>
         );
       }),
+    ...(children || []).map((card, index) => (
+      <View className="m-2 flex-1" key={card.key ?? index}>
+        {cloneElement(card, firstItemFocusProps(index))}
+      </View>
+    )),
   ];
 
   return (

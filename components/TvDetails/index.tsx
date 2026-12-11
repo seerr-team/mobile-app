@@ -10,8 +10,10 @@ import CachedImage from '@app/components/Common/CachedImage';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import type { PlayButtonLink } from '@app/components/Common/PlayButton';
 import PlayButton from '@app/components/Common/PlayButton';
+import SliderTitleLink from '@app/components/Common/SliderTitleLink';
 import StatusBadgeMini from '@app/components/Common/StatusBadgeMini';
 import Tag from '@app/components/Common/Tag';
+import TextLink from '@app/components/Common/TextLink';
 import Tooltip from '@app/components/Common/Tooltip';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
 import IssueModal from '@app/components/IssueModal';
@@ -33,7 +35,7 @@ import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
 // import { Disclosure, Transition } from '@headlessui/react';
 import {
-  // ArrowRightCircle,
+  ArrowRightCircle,
   // Cog,
   ExclamationTriangle,
   EyeSlash,
@@ -72,9 +74,16 @@ import { countries } from 'country-flag-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Children,
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useIntl } from 'react-intl';
-import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import useSWR from 'swr';
 
 const messages = getSeerrMessages('components.TvDetails');
@@ -242,24 +251,31 @@ const TvDetails = () => {
     seriesAttributes.push(
       data.genres
         .map((g) => (
-          <Link
+          <TextLink
             href={`/discover/tv?genre=${g.id}`}
             key={`genre-${g.id}`}
             className="text-center text-gray-300 hover:underline focus:underline"
           >
             {g.name}
-          </Link>
+          </TextLink>
         ))
         .reduce((prev, curr) => (
-          <ThemedText
-            className="text-center text-gray-300"
-            key={`genre-separator-${prev}-${curr}`}
-          >
-            {intl.formatMessage(globalMessages.delimitedlist, {
-              a: prev,
-              b: curr,
-            })}
-          </ThemedText>
+          <Fragment key={`${prev.key}-${curr.key}`}>
+            {Children.map(
+              intl.formatMessage(globalMessages.delimitedlist, {
+                a: prev,
+                b: curr,
+              }),
+              (child) =>
+                typeof child === 'string' ? (
+                  <ThemedText className="text-center text-gray-300">
+                    {child}
+                  </ThemedText>
+                ) : (
+                  child
+                )
+            )}
+          </Fragment>
         ))
     );
   }
@@ -468,8 +484,6 @@ const TvDetails = () => {
     hasPermission([Permission.MANAGE_BLOCKLIST], {
       type: 'or',
     }) && settings.currentSettings.hideBlocklisted !== undefined;
-
-  const TextLinkType = Platform.isTV ? ThemedText : Link;
 
   return (
     <ScrollView
@@ -767,39 +781,52 @@ const TvDetails = () => {
                         <ThemedText className="font-bold text-gray-300">
                           {person.job}
                         </ThemedText>
-                        <TextLinkType
+                        <TextLink
                           href={`/person/${person.id}`}
                           style={{ color: '#9ca3af' }}
                         >
                           {person.name}
-                        </TextLinkType>
+                        </TextLink>
                       </View>
                     </View>
                   ))}
               </View>
-              {/* <div className="mt-4 flex justify-end">
-                <Link
-                  href={`/tv/${data.id}/crew`}
-                  className="flex items-center text-gray-400 transition duration-300 hover:text-gray-100"
-                >
-                  <span>{intl.formatMessage(messages.viewfullcrew)}</span>
-                  <ArrowRightCircle className="ml-1.5 inline-block h-5 w-5" />
+              <View className="mt-4 flex flex-row justify-end">
+                <Link href={`/tv/${data.id}/crew`} asChild>
+                  <Pressable className="flex flex-row items-center gap-1.5">
+                    {({ focused }) => (
+                      <>
+                        <ThemedText
+                          className={
+                            focused ? 'text-indigo-400' : 'text-gray-400'
+                          }
+                        >
+                          {intl.formatMessage(messages.viewfullcrew)}
+                        </ThemedText>
+                        <ArrowRightCircle
+                          width={20}
+                          height={20}
+                          color={focused ? '#818cf8' : '#9ca3af'}
+                        />
+                      </>
+                    )}
+                  </Pressable>
                 </Link>
-              </div> */}
+              </View>
             </>
           )}
           {data.keywords.length > 0 && (
             <View className="mt-6 flex flex-row flex-wrap gap-x-2">
               {data.keywords.map((keyword) => (
-                <TextLinkType
+                <Link
                   href={`/discover/tv?keywords=${keyword.id}`}
                   key={`keyword-id-${keyword.id}`}
                   asChild
                 >
-                  <Pressable className="mb-2 mr-2 inline-flex flex-row last:mr-0">
+                  <Pressable className="mb-2 mr-2 inline-flex flex-row transition duration-300 last:mr-0 focus:scale-110">
                     <Tag>{keyword.name}</Tag>
                   </Pressable>
-                </TextLinkType>
+                </Link>
               ))}
             </View>
           )}
@@ -1126,7 +1153,7 @@ const TvDetails = () => {
                     content={intl.formatMessage(messages.rtcriticsscore)}
                   >
                     <Pressable
-                      className="flex flex-row items-center gap-1.5"
+                      className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                       onPress={() => Linking.openURL(ratingData.url)}
                     >
                       {ratingData.criticsRating === 'Rotten' ? (
@@ -1151,7 +1178,7 @@ const TvDetails = () => {
                     content={intl.formatMessage(messages.rtaudiencescore)}
                   >
                     <Pressable
-                      className="flex flex-row items-center gap-1.5"
+                      className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                       onPress={() => Linking.openURL(ratingData.url)}
                     >
                       {ratingData.audienceRating === 'Spilled' ? (
@@ -1174,7 +1201,7 @@ const TvDetails = () => {
                 {!!data.voteCount && (
                   <Tooltip content={intl.formatMessage(messages.tmdbuserscore)}>
                     <Pressable
-                      className="flex flex-row items-center gap-1.5"
+                      className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                       onPress={() =>
                         Linking.openURL(
                           `https://www.themoviedb.org/tv/${data.id}?language=${locale}`
@@ -1275,10 +1302,11 @@ const TvDetails = () => {
                 <ThemedText className="shrink">
                   {intl.formatMessage(messages.originallanguage)}
                 </ThemedText>
-                <ThemedText className="ml-2 shrink text-right text-sm font-normal text-gray-400">
-                  <TextLinkType
+                <View className="ml-2 shrink">
+                  <TextLink
                     href={`/discover/tv/language/${data.originalLanguage}`}
-                    className="block"
+                    className="text-right text-sm font-normal"
+                    style={{ color: '#9ca3af' }}
                   >
                     {/* {intl.formatDisplayName(data.originalLanguage, {
                       type: 'language',
@@ -1292,8 +1320,8 @@ const TvDetails = () => {
                         (lng) => lng.iso_639_1 === data.originalLanguage
                       )?.name
                     }
-                  </TextLinkType>
-                </ThemedText>
+                  </TextLink>
+                </View>
               </View>
             )}
             {data.productionCountries.length > 0 && (
@@ -1335,18 +1363,18 @@ const TvDetails = () => {
                     networkCount: data.networks.length,
                   })}
                 </ThemedText>
-                <ThemedText className="ml-2 shrink text-right text-sm font-normal text-gray-400">
+                <View className="ml-2">
                   {data.networks.map((n) => (
-                    <TextLinkType
-                      className="block"
+                    <TextLink
+                      className="text-right text-sm font-normal"
                       href={`/discover/tv/network/${n.id}`}
                       key={`network-${n.id}`}
                       style={{ color: '#9ca3af' }}
                     >
                       {n.name}
-                    </TextLinkType>
+                    </TextLink>
                   ))}
-                </ThemedText>
+                </View>
               </View>
             )}
             {!!streamingProviders.length && (
@@ -1385,12 +1413,10 @@ const TvDetails = () => {
       {data.credits.cast.length > 0 && (
         <>
           <View className="slider-header px-4">
-            <View className="flex min-w-0 flex-row items-center gap-2">
-              <ThemedText className="truncate text-2xl font-bold">
-                {intl.formatMessage(messages.cast)}
-              </ThemedText>
-              {/* <ArrowRightCircle /> */}
-            </View>
+            <SliderTitleLink
+              title={intl.formatMessage(messages.cast)}
+              href={`/tv/${data.id}/cast`}
+            />
           </View>
           <Slider
             sliderKey="cast"

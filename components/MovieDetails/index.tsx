@@ -10,7 +10,9 @@ import CachedImage from '@app/components/Common/CachedImage';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import type { PlayButtonLink } from '@app/components/Common/PlayButton';
 import PlayButton from '@app/components/Common/PlayButton';
+import SliderTitleLink from '@app/components/Common/SliderTitleLink';
 import Tag from '@app/components/Common/Tag';
+import TextLink from '@app/components/Common/TextLink';
 import Tooltip from '@app/components/Common/Tooltip';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
 import IssueModal from '@app/components/IssueModal';
@@ -27,7 +29,7 @@ import useSettings from '@app/hooks/useSettings';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import { sortCrewPriority } from '@app/utils/creditHelpers';
 import {
-  // ArrowRightCircle,
+  ArrowRightCircle,
   Cloud,
   // Cog,
   ExclamationTriangle,
@@ -39,7 +41,10 @@ import {
   Star,
   Ticket,
 } from '@nandorojo/heroicons/24/outline';
-import {} from '@nandorojo/heroicons/24/solid';
+import {
+  ChevronDoubleDown,
+  ChevronDoubleUp,
+} from '@nandorojo/heroicons/24/solid';
 import { type RatingResponse } from '@server/api/ratings';
 // import { IssueStatus } from '@server/constants/issue';
 import Flag from '@app/components/Common/Flag';
@@ -61,9 +66,16 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import uniqBy from 'lodash.uniqby';
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Children,
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useIntl } from 'react-intl';
-import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import useSWR from 'swr';
 
 const messages = getSeerrMessages('components.MovieDetails');
@@ -79,8 +91,7 @@ const MovieDetails = () => {
   const { locale } = useLocale();
   // const [showManager, setShowManager] = useState(false);
   const minStudios = 3;
-  // const [showMoreStudios, setShowMoreStudios] = useState(false);
-  const showMoreStudios = false;
+  const [showMoreStudios, setShowMoreStudios] = useState(false);
   const [showIssueModal, setShowIssueModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [toggleWatchlist, setToggleWatchlist] = useState<boolean>(true);
@@ -247,24 +258,31 @@ const MovieDetails = () => {
     movieAttributes.push(
       data.genres
         .map((g) => (
-          <Link
+          <TextLink
             href={`/discover/movies?genre=${g.id}`}
             key={`genre-${g.id}`}
             className="text-center text-gray-300 hover:underline focus:underline"
           >
             {g.name}
-          </Link>
+          </TextLink>
         ))
         .reduce((prev, curr) => (
-          <ThemedText
-            className="text-center text-gray-300"
-            key={`genre-separator-${prev}-${curr}`}
-          >
-            {intl.formatMessage(globalMessages.delimitedlist, {
-              a: prev,
-              b: curr,
-            })}
-          </ThemedText>
+          <Fragment key={`${prev.key}-${curr.key}`}>
+            {Children.map(
+              intl.formatMessage(globalMessages.delimitedlist, {
+                a: prev,
+                b: curr,
+              }),
+              (child) =>
+                typeof child === 'string' ? (
+                  <ThemedText className="text-center text-gray-300">
+                    {child}
+                  </ThemedText>
+                ) : (
+                  child
+                )
+            )}
+          </Fragment>
         ))
     );
   }
@@ -419,8 +437,6 @@ const MovieDetails = () => {
     hasPermission([Permission.MANAGE_BLOCKLIST], {
       type: 'or',
     }) && settings.currentSettings.hideBlocklisted !== undefined;
-
-  const TextLinkType = Platform.isTV ? ThemedText : Link;
 
   return (
     <ScrollView
@@ -705,41 +721,52 @@ const MovieDetails = () => {
                       <ThemedText className="font-bold text-gray-300">
                         {person.job}
                       </ThemedText>
-                      <TextLinkType
+                      <TextLink
                         href={`/person/${person.id}`}
                         style={{ color: '#9ca3af' }}
                       >
                         {person.name}
-                      </TextLinkType>
+                      </TextLink>
                     </View>
                   </View>
                 ))}
               </View>
-              {/* <View className="mt-4 flex flex-row justify-end">
-                <Link
-                  href={`/movie/${data.id}/crew`}
-                  asChild
-                >
-                  <Pressable className="flex flex-row items-center transition duration-300 hover:text-gray-100 gap-1.5">
-                    <ThemedText className="text-gray-400">{intl.formatMessage(messages.viewfullcrew)}</ThemedText>
-                    <ArrowRightCircle width={20} height={20} color="#9ca3af" />
+              <View className="mt-4 flex flex-row justify-end">
+                <Link href={`/movie/${data.id}/crew`} asChild>
+                  <Pressable className="flex flex-row items-center gap-1.5">
+                    {({ focused }) => (
+                      <>
+                        <ThemedText
+                          className={
+                            focused ? 'text-indigo-400' : 'text-gray-400'
+                          }
+                        >
+                          {intl.formatMessage(messages.viewfullcrew)}
+                        </ThemedText>
+                        <ArrowRightCircle
+                          width={20}
+                          height={20}
+                          color={focused ? '#818cf8' : '#9ca3af'}
+                        />
+                      </>
+                    )}
                   </Pressable>
                 </Link>
-              </View> */}
+              </View>
             </>
           )}
           {data.keywords.length > 0 && (
             <View className="mt-6 flex flex-row flex-wrap gap-x-2">
               {data.keywords.map((keyword) => (
-                <TextLinkType
+                <Link
                   href={`/discover/movies?keywords=${keyword.id}`}
                   key={`keyword-id-${keyword.id}`}
                   asChild
                 >
-                  <Pressable className="mb-2 mr-2 inline-flex flex-row last:mr-0">
+                  <Pressable className="mb-2 mr-2 inline-flex flex-row transition duration-300 last:mr-0 focus:scale-110">
                     <Tag>{keyword.name}</Tag>
                   </Pressable>
-                </TextLinkType>
+                </Link>
               ))}
             </View>
           )}
@@ -770,6 +797,7 @@ const MovieDetails = () => {
                       }
                       buttonType="ghost"
                       className="!bg-gray-700"
+                      pressableProps={{ focusable: false }}
                     >
                       {intl.formatMessage(globalMessages.view)}
                     </Button>
@@ -792,7 +820,7 @@ const MovieDetails = () => {
                       content={intl.formatMessage(messages.rtcriticsscore)}
                     >
                       <Pressable
-                        className="flex flex-row items-center gap-1.5"
+                        className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                         onPress={() =>
                           ratingData.rt && Linking.openURL(ratingData.rt.url)
                         }
@@ -820,7 +848,7 @@ const MovieDetails = () => {
                       content={intl.formatMessage(messages.rtaudiencescore)}
                     >
                       <Pressable
-                        className="flex flex-row items-center gap-1.5"
+                        className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                         onPress={() =>
                           ratingData.rt && Linking.openURL(ratingData.rt.url)
                         }
@@ -856,7 +884,7 @@ const MovieDetails = () => {
                     })}
                   >
                     <Pressable
-                      className="flex flex-row items-center gap-1.5"
+                      className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                       onPress={() =>
                         ratingData.imdb && Linking.openURL(ratingData.imdb.url)
                       }
@@ -874,7 +902,7 @@ const MovieDetails = () => {
                 {!!data.voteCount && (
                   <Tooltip content={intl.formatMessage(messages.tmdbuserscore)}>
                     <Pressable
-                      className="flex flex-row items-center gap-1.5"
+                      className="flex flex-row items-center gap-1.5 transition duration-300 focus:scale-110"
                       onPress={() =>
                         Linking.openURL(
                           `https://www.themoviedb.org/movie/${data.id}?language=${locale}`
@@ -999,9 +1027,11 @@ const MovieDetails = () => {
                 <ThemedText className="shrink">
                   {intl.formatMessage(messages.originallanguage)}
                 </ThemedText>
-                <ThemedText className="ml-2 shrink text-right text-sm font-normal text-gray-400">
-                  <TextLinkType
+                <View className="ml-2 shrink">
+                  <TextLink
                     href={`/discover/movies/language/${data.originalLanguage}`}
+                    className="text-right text-sm font-normal"
+                    style={{ color: '#9ca3af' }}
                   >
                     {/* {intl.formatDisplayName(data.originalLanguage, {
                       type: 'language',
@@ -1015,8 +1045,8 @@ const MovieDetails = () => {
                         (lng) => lng.iso_639_1 === data.originalLanguage
                       )?.name
                     }
-                  </TextLinkType>
-                </ThemedText>
+                  </TextLink>
+                </View>
               </View>
             )}
             {data.productionCountries.length > 0 && (
@@ -1068,41 +1098,54 @@ const MovieDetails = () => {
                     )
                     .map((s) => {
                       return (
-                        <TextLinkType
+                        <TextLink
                           href={`/discover/movies/studio/${s.id}`}
                           key={`studio-${s.id}`}
                           className="text-right text-sm font-normal"
                           style={{ color: '#9ca3af' }}
                         >
                           {s.name}
-                        </TextLinkType>
+                        </TextLink>
                       );
                     })}
                   {!showAllStudios && (
-                    <ThemedText className="text-right text-sm font-normal text-gray-400">
-                      ...
-                    </ThemedText>
-                  )}
-                  {/* {!showAllStudios && (
-                    <Button
-                      onClick={() => {
+                    <Pressable
+                      onPress={() => {
                         setShowMoreStudios(!showMoreStudios);
                       }}
                     >
-                      <ThemedText className="flex flex-row items-center">
-                        {intl.formatMessage(
-                          !showMoreStudios
-                            ? messages.showmore
-                            : messages.showless
-                        )}
-                        {!showMoreStudios ? (
-                          <ChevronDoubleDown className="ml-1 h-4 w-4" />
-                        ) : (
-                          <ChevronDoubleUp className="ml-1 h-4 w-4" />
-                        )}
-                      </ThemedText>
-                    </Button>
-                  )} */}
+                      {({ focused }) => (
+                        <View className="flex flex-row items-center justify-end">
+                          <ThemedText
+                            className={`text-sm font-normal ${
+                              focused ? 'text-indigo-400' : 'text-gray-400'
+                            }`}
+                          >
+                            {intl.formatMessage(
+                              !showMoreStudios
+                                ? messages.showmore
+                                : messages.showless
+                            )}
+                          </ThemedText>
+                          {!showMoreStudios ? (
+                            <ChevronDoubleDown
+                              className="ml-1"
+                              width={16}
+                              height={16}
+                              color={focused ? '#818cf8' : '#9ca3af'}
+                            />
+                          ) : (
+                            <ChevronDoubleUp
+                              className="ml-1"
+                              width={16}
+                              height={16}
+                              color={focused ? '#818cf8' : '#9ca3af'}
+                            />
+                          )}
+                        </View>
+                      )}
+                    </Pressable>
+                  )}
                 </View>
               </View>
             )}
@@ -1144,16 +1187,10 @@ const MovieDetails = () => {
       {data.credits.cast.length > 0 && (
         <>
           <View className="slider-header px-4">
-            {/* <Link href={`movieId/${data.id}/cast`} asChild>
-              <Pressable> */}
-            <View className="flex min-w-0 flex-row items-center gap-2">
-              <ThemedText className="truncate text-2xl font-bold">
-                {intl.formatMessage(messages.cast)}
-              </ThemedText>
-              {/* <ArrowRightCircle color="#ffffff" /> */}
-            </View>
-            {/* </Pressable>
-            </Link> */}
+            <SliderTitleLink
+              title={intl.formatMessage(messages.cast)}
+              href={`/movie/${data.id}/cast`}
+            />
           </View>
           <Slider
             sliderKey="cast"

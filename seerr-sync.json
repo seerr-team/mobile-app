@@ -36,6 +36,7 @@
     "components/Common/Disclosure/index.tsx",
     "components/Common/FormattedRelativeTime/index.tsx",
     "components/Common/Listbox/index.tsx",
+    "components/Common/TextLink/index.tsx",
     "components/Common/ThemedText/index.tsx",
     "components/Common/TvDropdown/index.tsx",
     "components/ToastContainer/index.tsx",
