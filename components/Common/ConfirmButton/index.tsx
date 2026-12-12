@@ -121,7 +121,10 @@ export default function ConfirmButton({
               buttonType="danger"
               className="relative overflow-hidden"
               onClick={handlePress}
-              pressableProps={{ style: { alignSelf: 'stretch' } }}
+              pressableProps={{
+                style: { alignSelf: 'stretch' },
+                hasTVPreferredFocus: true,
+              }}
             >
               <Animated.View
                 className="flex w-full flex-row items-center justify-center gap-2"
