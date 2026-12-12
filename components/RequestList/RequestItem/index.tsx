@@ -33,7 +33,7 @@ import type { TvDetails } from '@server/models/Tv';
 import axios from 'axios';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
-import { Children, useState } from 'react';
+import { useState } from 'react';
 // import { useInView } from 'react-intersection-observer';
 import { useIntl } from 'react-intl';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
@@ -45,43 +45,25 @@ const isMovie = (movie: MovieDetails | TvDetails): movie is MovieDetails => {
   return (movie as MovieDetails).title !== undefined;
 };
 
-// `.card-field` / `.card-field-name` from the web globals.css
-const cardFieldClassName = 'flex flex-row items-center py-0.5 sm:py-1';
-const cardFieldNameClassName = 'mr-2 text-sm font-bold text-gray-400';
-const cardFieldValueClassName = 'text-sm text-gray-300';
-
-// Rich messages ("{date} by {user}") mix strings and Views: wrap the strings
-// so they can be laid out in a flex row.
-const textNodes = (node: React.ReactNode) =>
-  Children.map(node, (child) =>
-    typeof child === 'string' ? (
-      <ThemedText className={cardFieldValueClassName}>{child}</ThemedText>
-    ) : (
-      child
-    )
-  );
-
 const UserLink = ({
   user,
 }: {
   user: NonFunctionProperties<MediaRequest>['requestedBy'];
 }) => (
   // <Link href={`/users/${user.id}`} className="group flex items-center truncate">
-  <View className="flex flex-shrink flex-row items-center">
-    <CachedImage
-      type="avatar"
-      src={user.avatar}
-      alt=""
-      className="ml-1.5 mr-1"
-      style={{ width: 20, height: 20, borderRadius: 10 }}
-    />
-    <ThemedText
-      className="flex-shrink text-sm font-semibold text-gray-300"
-      numberOfLines={1}
-    >
+  <>
+    <View className="h-2.5 justify-center pl-1.5 pr-1">
+      <CachedImage
+        type="avatar"
+        src={user.avatar}
+        alt=""
+        style={{ width: 20, height: 20, borderRadius: 10 }}
+      />
+    </View>
+    <ThemedText className="font-semibold text-gray-300">
       {user.displayName}
     </ThemedText>
-  </View>
+  </>
   // </Link>
 );
 
@@ -137,24 +119,21 @@ const RequestItemError = ({
           </ThemedText>
           {requestData && hasPermission(Permission.MANAGE_REQUESTS) && (
             <>
-              <View className={cardFieldClassName}>
-                <ThemedText className={cardFieldNameClassName}>
+              <View className="flex flex-row items-center py-0.5 sm:py-1">
+                <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                   {intl.formatMessage(messages.tmdbid)}
                 </ThemedText>
-                <ThemedText
-                  className={cardFieldValueClassName}
-                  numberOfLines={1}
-                >
+                <ThemedText className="text-sm text-gray-300" numberOfLines={1}>
                   {requestData.media.tmdbId}
                 </ThemedText>
               </View>
               {requestData.media.tvdbId && (
-                <View className={cardFieldClassName}>
-                  <ThemedText className={cardFieldNameClassName}>
+                <View className="flex flex-row items-center py-0.5 sm:py-1">
+                  <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                     {intl.formatMessage(messages.tvdbid)}
                   </ThemedText>
                   <ThemedText
-                    className={cardFieldValueClassName}
+                    className="text-sm text-gray-300"
                     numberOfLines={1}
                   >
                     {requestData?.media.tvdbId}
@@ -167,8 +146,8 @@ const RequestItemError = ({
         <View className="ml-4 mt-4 flex w-full flex-col justify-center overflow-hidden pr-4 sm:ml-2 sm:mt-0 sm:flex-shrink xl:flex-1 xl:pr-0">
           {requestData && (
             <>
-              <View className={cardFieldClassName}>
-                <ThemedText className={cardFieldNameClassName}>
+              <View className="flex flex-row items-center py-0.5 sm:py-1">
+                <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                   {intl.formatMessage(globalMessages.status)}
                 </ThemedText>
                 {requestData.status === MediaRequestStatus.DECLINED ||
@@ -199,47 +178,41 @@ const RequestItemError = ({
                   />
                 )}
               </View>
-              <View className={cardFieldClassName}>
+              <View className="flex flex-row items-center py-0.5 sm:py-1">
                 {hasPermission(
                   [Permission.MANAGE_REQUESTS, Permission.REQUEST_VIEW],
                   { type: 'or' }
                 ) ? (
                   <>
-                    <ThemedText className={cardFieldNameClassName}>
+                    <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                       {intl.formatMessage(messages.requested)}
                     </ThemedText>
-                    <View className="flex flex-shrink flex-row items-center">
-                      {textNodes(
-                        intl.formatMessage(messages.modifieduserdate, {
-                          date: (
-                            <ThemedText
-                              key="date"
-                              className={cardFieldValueClassName}
-                            >
-                              <FormattedRelativeTime
-                                value={new Date(requestData.createdAt)}
-                                updateIntervalInSeconds={1}
-                                numeric="auto"
-                              />
-                            </ThemedText>
-                          ),
-                          user: (
-                            <UserLink
-                              key="user"
-                              user={requestData.requestedBy}
-                            />
-                          ),
-                        })
-                      )}
-                    </View>
+                    <ThemedText
+                      className="flex-shrink text-sm text-gray-300"
+                      numberOfLines={1}
+                    >
+                      {intl.formatMessage(messages.modifieduserdate, {
+                        date: (
+                          <FormattedRelativeTime
+                            key="date"
+                            value={new Date(requestData.createdAt)}
+                            updateIntervalInSeconds={1}
+                            numeric="auto"
+                          />
+                        ),
+                        user: (
+                          <UserLink key="user" user={requestData.requestedBy} />
+                        ),
+                      })}
+                    </ThemedText>
                   </>
                 ) : (
                   <>
-                    <ThemedText className={cardFieldNameClassName}>
+                    <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                       {intl.formatMessage(messages.requesteddate)}
                     </ThemedText>
                     <ThemedText
-                      className={cardFieldValueClassName}
+                      className="text-sm text-gray-300"
                       numberOfLines={1}
                     >
                       <FormattedRelativeTime
@@ -252,31 +225,28 @@ const RequestItemError = ({
                 )}
               </View>
               {requestData.modifiedBy && (
-                <View className={cardFieldClassName}>
-                  <ThemedText className={cardFieldNameClassName}>
+                <View className="flex flex-row items-center py-0.5 sm:py-1">
+                  <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                     {intl.formatMessage(messages.modified)}
                   </ThemedText>
-                  <View className="flex flex-shrink flex-row items-center">
-                    {textNodes(
-                      intl.formatMessage(messages.modifieduserdate, {
-                        date: (
-                          <ThemedText
-                            key="date"
-                            className={cardFieldValueClassName}
-                          >
-                            <FormattedRelativeTime
-                              value={new Date(requestData.updatedAt)}
-                              updateIntervalInSeconds={1}
-                              numeric="auto"
-                            />
-                          </ThemedText>
-                        ),
-                        user: (
-                          <UserLink key="user" user={requestData.modifiedBy} />
-                        ),
-                      })
-                    )}
-                  </View>
+                  <ThemedText
+                    className="flex-shrink text-sm text-gray-300"
+                    numberOfLines={1}
+                  >
+                    {intl.formatMessage(messages.modifieduserdate, {
+                      date: (
+                        <FormattedRelativeTime
+                          key="date"
+                          value={new Date(requestData.updatedAt)}
+                          updateIntervalInSeconds={1}
+                          numeric="auto"
+                        />
+                      ),
+                      user: (
+                        <UserLink key="user" user={requestData.modifiedBy} />
+                      ),
+                    })}
+                  </ThemedText>
                 </View>
               )}
             </>
@@ -530,8 +500,8 @@ const RequestItem = ({
                 {isMovie(title) ? title.title : title.name}
               </Link>
               {!isMovie(title) && request.seasons.length > 0 && (
-                <View className={cardFieldClassName}>
-                  <ThemedText className={cardFieldNameClassName}>
+                <View className="flex flex-row items-center py-0.5 sm:py-1">
+                  <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                     {intl.formatMessage(messages.seasons, {
                       seasonCount: request.seasons.length,
                     })}
@@ -556,8 +526,8 @@ const RequestItem = ({
             </View>
           </View>
           <View className="z-10 ml-4 mt-4 flex w-full flex-col justify-center gap-1 overflow-hidden pr-4 sm:ml-2 sm:mt-0 sm:flex-shrink xl:flex-1 xl:pr-0">
-            <View className={cardFieldClassName}>
-              <ThemedText className={cardFieldNameClassName}>
+            <View className="flex flex-row items-center py-0.5 sm:py-1">
+              <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                 {intl.formatMessage(globalMessages.status)}
               </ThemedText>
               {requestData.status === MediaRequestStatus.DECLINED ? (
@@ -608,44 +578,41 @@ const RequestItem = ({
                 />
               )}
             </View>
-            <View className={cardFieldClassName}>
+            <View className="flex flex-row items-center py-0.5 sm:py-1">
               {hasPermission(
                 [Permission.MANAGE_REQUESTS, Permission.REQUEST_VIEW],
                 { type: 'or' }
               ) ? (
                 <>
-                  <ThemedText className={cardFieldNameClassName}>
+                  <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                     {intl.formatMessage(messages.requested)}
                   </ThemedText>
-                  <View className="flex flex-shrink flex-row items-center">
-                    {textNodes(
-                      intl.formatMessage(messages.modifieduserdate, {
-                        date: (
-                          <ThemedText
-                            key="date"
-                            className={cardFieldValueClassName}
-                          >
-                            <FormattedRelativeTime
-                              value={new Date(requestData.createdAt)}
-                              updateIntervalInSeconds={1}
-                              numeric="auto"
-                            />
-                          </ThemedText>
-                        ),
-                        user: (
-                          <UserLink key="user" user={requestData.requestedBy} />
-                        ),
-                      })
-                    )}
-                  </View>
+                  <ThemedText
+                    className="flex-shrink text-sm text-gray-300"
+                    numberOfLines={1}
+                  >
+                    {intl.formatMessage(messages.modifieduserdate, {
+                      date: (
+                        <FormattedRelativeTime
+                          key="date"
+                          value={new Date(requestData.createdAt)}
+                          updateIntervalInSeconds={1}
+                          numeric="auto"
+                        />
+                      ),
+                      user: (
+                        <UserLink key="user" user={requestData.requestedBy} />
+                      ),
+                    })}
+                  </ThemedText>
                 </>
               ) : (
                 <>
-                  <ThemedText className={cardFieldNameClassName}>
+                  <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                     {intl.formatMessage(messages.requesteddate)}
                   </ThemedText>
                   <ThemedText
-                    className={cardFieldValueClassName}
+                    className="text-sm text-gray-300"
                     numberOfLines={1}
                   >
                     <FormattedRelativeTime
@@ -658,40 +625,35 @@ const RequestItem = ({
               )}
             </View>
             {requestData.modifiedBy && (
-              <View className={cardFieldClassName}>
-                <ThemedText className={cardFieldNameClassName}>
+              <View className="flex flex-row items-center py-0.5 sm:py-1">
+                <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                   {intl.formatMessage(messages.modified)}
                 </ThemedText>
-                <View className="flex flex-shrink flex-row items-center">
-                  {textNodes(
-                    intl.formatMessage(messages.modifieduserdate, {
-                      date: (
-                        <ThemedText
-                          key="date"
-                          className={cardFieldValueClassName}
-                        >
-                          <FormattedRelativeTime
-                            value={new Date(requestData.updatedAt)}
-                            updateIntervalInSeconds={1}
-                            numeric="auto"
-                          />
-                        </ThemedText>
-                      ),
-                      user: (
-                        <UserLink key="user" user={requestData.modifiedBy} />
-                      ),
-                    })
-                  )}
-                </View>
+                <ThemedText
+                  className="flex-shrink text-sm text-gray-300"
+                  numberOfLines={1}
+                >
+                  {intl.formatMessage(messages.modifieduserdate, {
+                    date: (
+                      <FormattedRelativeTime
+                        key="date"
+                        value={new Date(requestData.updatedAt)}
+                        updateIntervalInSeconds={1}
+                        numeric="auto"
+                      />
+                    ),
+                    user: <UserLink key="user" user={requestData.modifiedBy} />,
+                  })}
+                </ThemedText>
               </View>
             )}
             {request.profileName && (
-              <View className={cardFieldClassName}>
-                <ThemedText className={cardFieldNameClassName}>
+              <View className="flex flex-row items-center py-0.5 sm:py-1">
+                <ThemedText className="mr-2 text-sm font-bold text-gray-400">
                   {intl.formatMessage(messages.profileName)}
                 </ThemedText>
                 <ThemedText
-                  className={`flex-shrink ${cardFieldValueClassName}`}
+                  className="flex-shrink text-sm text-gray-300"
                   numberOfLines={1}
                 >
                   {request.profileName}

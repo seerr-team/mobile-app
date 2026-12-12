@@ -56,13 +56,6 @@ type SortDirection = 'asc' | 'desc';
 
 type MediaType = 'all' | 'movie' | 'tv';
 
-// `rounded-r-only` from the web globals.css
-const selectStyle = {
-  borderRadius: 0,
-  borderTopRightRadius: 6,
-  borderBottomRightRadius: 6,
-};
-
 const RequestList = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
@@ -281,7 +274,11 @@ const RequestList = () => {
                         onChange={(item) =>
                           setCurrentMediaType(item.value as MediaType)
                         }
-                        style={selectStyle}
+                        style={{
+                          borderRadius: 0,
+                          borderTopRightRadius: 6,
+                          borderBottomRightRadius: 6,
+                        }}
                       />
                     </View>
                   </View>
@@ -334,7 +331,11 @@ const RequestList = () => {
                       onChange={(item) =>
                         setCurrentFilter(item.value as Filter)
                       }
-                      style={selectStyle}
+                      style={{
+                        borderRadius: 0,
+                        borderTopRightRadius: 6,
+                        borderBottomRightRadius: 6,
+                      }}
                     />
                   </View>
                 </View>
