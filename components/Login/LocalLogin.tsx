@@ -2,16 +2,16 @@ import Button from '@app/components/Common/Button';
 import FormikValidateOnChange from '@app/components/Common/FormikValidateOnChange';
 import useServerUrl from '@app/hooks/useServerUrl';
 // import SensitiveInput from '@app/components/Common/SensitiveInput';
+import TextInput from '@app/components/Common/TextInput';
+import TextLink from '@app/components/Common/TextLink';
+import ThemedText from '@app/components/Common/ThemedText';
 import useSettings from '@app/hooks/useSettings';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import { ArrowLeftOnRectangle } from '@nandorojo/heroicons/24/outline';
 import { ExclamationTriangle } from '@nandorojo/heroicons/24/solid';
 import { MediaServerType } from '@server/constants/server';
-import { Formik } from 'formik';
-// import Link from 'next/link';
-import TextInput from '@app/components/Common/TextInput';
-import ThemedText from '@app/components/Common/ThemedText';
 import axios, { isAxiosError } from 'axios';
+import { Formik } from 'formik';
 import { useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import type { TextInputInstance } from 'react-native';
@@ -40,9 +40,9 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
     ),
   });
 
-  // const passwordResetEnabled =
-  //   settings.currentSettings.applicationUrl &&
-  //   settings.currentSettings.emailEnabled;
+  const passwordResetEnabled =
+    settings.currentSettings.applicationUrl &&
+    settings.currentSettings.emailEnabled;
 
   return (
     <Formik
@@ -163,14 +163,14 @@ const LocalLogin = ({ revalidate }: LocalLoginProps) => {
                       </ThemedText>
                     )}
                   <View className="flex-grow" />
-                  {/* {passwordResetEnabled && (
-                    <Link
+                  {!!passwordResetEnabled && (
+                    <TextLink
                       href="/resetpassword"
                       className="pt-2 text-sm text-indigo-500 hover:text-indigo-400"
                     >
                       {intl.formatMessage(messages.forgotpassword)}
-                    </Link>
-                  )} */}
+                    </TextLink>
+                  )}
                 </View>
               </View>
               {loginError && (

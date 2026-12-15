@@ -133,7 +133,12 @@ function RootLayout() {
     } else if (!serverUrl || !settings.currentSettings || !user) {
       target = '/setup';
     }
-    if (target && pathname !== target) {
+    if (
+      target &&
+      pathname !== target &&
+      // Like the web, the password reset pages don't need a session
+      !(target === '/login' && pathname.match(/^\/resetpassword(?:\/|$)/))
+    ) {
       // Unmount all session screens so their SWR hooks stop erroring without a session
       if (router.canDismiss()) {
         router.dismissAll();
