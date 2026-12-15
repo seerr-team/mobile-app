@@ -1,5 +1,6 @@
 import BottomNavigation from '@app/components/Layout/BottomNavigation';
 import UserDropdown from '@app/components/Layout/UserDropdown';
+import UserWarnings from '@app/components/Layout/UserWarnings';
 import SearchInput from '@app/components/SearchInput';
 import ToastContainer from '@app/components/ToastContainer';
 import { LanguageContext } from '@app/context/LanguageContext';
@@ -183,7 +184,11 @@ function RootLayout() {
     }
   }, [loaded]);
 
-  const topBarHeight = user ? insets.top + TOP_BAR_HEIGHT : 0;
+  // shows the UserWarnings with the top bar
+  const [userWarningsHeight, setUserWarningsHeight] = useState(0);
+  const topBarHeight = user
+    ? insets.top + TOP_BAR_HEIGHT + userWarningsHeight
+    : 0;
 
   const appContent = (
     <View className="flex-1">
@@ -214,7 +219,7 @@ function RootLayout() {
       {user && (
         <TVFocusGuideView
           autoFocus
-          className="absolute left-0 right-0 top-0 flex flex-row items-center gap-4 overflow-hidden px-6"
+          className="absolute left-0 right-0 top-0 overflow-hidden px-6"
           style={{
             paddingTop: insets.top,
             height: topBarHeight,
@@ -228,8 +233,18 @@ function RootLayout() {
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
-          <SearchInput />
-          <UserDropdown blurTarget={blurTargetRef} />
+          <View
+            className="flex flex-row items-center gap-4"
+            style={{ height: TOP_BAR_HEIGHT }}
+          >
+            <SearchInput />
+            <UserDropdown blurTarget={blurTargetRef} />
+          </View>
+          <View
+            onLayout={(e) => setUserWarningsHeight(e.nativeEvent.layout.height)}
+          >
+            <UserWarnings />
+          </View>
         </TVFocusGuideView>
       )}
       {user && <BottomNavigation blurTarget={blurTargetRef} />}
