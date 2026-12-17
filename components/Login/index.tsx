@@ -47,7 +47,7 @@ const Login = () => {
     await revalidate();
     await mutate(
       `${serverUrl}/api/v1/auth/me`,
-      axios.get(`${serverUrl}/api/v1/auth/me`),
+      axios.get(`${serverUrl}/api/v1/auth/me`).then((res) => res.data),
       true
     );
   }, [revalidate, serverUrl]);

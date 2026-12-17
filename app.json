@@ -8,6 +8,7 @@
     "githubUrl": "https://github.com/seerr-team/mobile-app",
     "scheme": "seerr",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#111827",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "dev.seerr.mobileapp",

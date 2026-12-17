@@ -10,16 +10,18 @@ import {
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
-import { useUser } from '@app/hooks/useUser';
+import { type User, useUser } from '@app/hooks/useUser';
 import store from '@app/store';
 import { setServerUrl } from '@app/store/appSettingsSlice';
 import { setSettings } from '@app/store/serverSettingsSlice';
 import '@app/utils/interceptCsrfToken';
 import { loadDisplayNamesLocaleData } from '@app/utils/polyfillIntl';
 import { getServerSettings } from '@app/utils/serverSettings';
+import { setAppStarted } from '@app/utils/withAfterInteractions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import enMessages from '@seerr/src/i18n/locale/en.json';
 import '@seerr/src/styles/globals.css';
+import type { PublicSettingsResponse } from '@server/interfaces/api/settingsInterfaces';
 import { type AvailableLocale } from '@server/types/languages';
 import 'array.prototype.tosorted/auto';
 import axios from 'axios';
@@ -117,72 +119,75 @@ const swrConfig = () => ({
   fetcher: (url: string) => axios.get(url).then((res) => res.data),
 });
 
+const getRedirectTarget = (
+  pathname: string,
+  hasServer: boolean,
+  hasUser: boolean
+): '/login' | '/setup' | null => {
+  const target = !hasServer ? '/setup' : !hasUser ? '/login' : null;
+  if (
+    target === pathname ||
+    (target === '/login' && /^\/resetpassword(?:\/|$)/.test(pathname))
+  ) {
+    return null;
+  }
+  return target;
+};
+
+// fills the swr cache
+const prefetch = <T,>(url: string): Promise<T | undefined> =>
+  axios
+    .get<T>(url, { timeout: 10000 })
+    .then(async (res) => {
+      await mutate(url, res.data, false);
+      return res.data;
+    })
+    .catch(() => undefined);
+
+const getLocale = (
+  user: User | undefined,
+  settings: PublicSettingsResponse | null | undefined
+) => user?.settings?.locale || settings?.locale;
+
 function RootLayout() {
   const pathname = usePathname();
   const settings = useSettings();
   const serverUrl = useServerUrl();
-  const { user, revalidate } = useUser();
-  const [loaded, setLoaded] = useState(false);
+  const { user } = useUser();
+  const [starting, setStarting] = useState(true);
+  const startupRouteKeys = useRef(new Set<string>());
   const blurTargetRef = useRef<ViewInstance>(null);
 
   const insets = useSafeAreaInsets();
 
+  const redirectTarget = getRedirectTarget(
+    pathname,
+    !!serverUrl && !!settings.currentSettings,
+    !!user
+  );
+
   useEffect(() => {
-    let target: '/login' | '/setup' | null = null;
-    if (serverUrl && settings.currentSettings && !user) {
-      target = '/login';
-    } else if (!serverUrl || !settings.currentSettings || !user) {
-      target = '/setup';
-    }
-    if (
-      target &&
-      pathname !== target &&
-      // Like the web, the password reset pages don't need a session
-      !(target === '/login' && pathname.match(/^\/resetpassword(?:\/|$)/))
-    ) {
-      // Unmount all session screens so their SWR hooks stop erroring without a session
+    if (redirectTarget) {
       if (router.canDismiss()) {
         router.dismissAll();
       }
-      router.replace(target);
+      router.replace(redirectTarget);
     }
-  }, [pathname, serverUrl, settings.currentSettings, user]);
+  }, [pathname, redirectTarget]);
 
   useEffect(() => {
-    if (serverUrl) {
-      getServerSettings(serverUrl)
-        .then(async (serverSettings) => {
-          try {
-            await mutate(
-              `${serverUrl}/api/v1/auth/me`,
-              axios.get(`${serverUrl}/api/v1/auth/me`),
-              true
-            );
-            await revalidate();
-          } catch {
-            /* empty */
-          }
-          if (
-            JSON.stringify(serverSettings) !==
-            JSON.stringify(settings.currentSettings)
-          ) {
-            store.dispatch(setSettings(serverSettings));
-          }
-          setLoaded(true);
-        })
-        .catch(() => {
-          setLoaded(true);
-        });
-    } else {
-      setLoaded(true);
+    if (!starting || redirectTarget) {
+      return;
     }
-  }, [serverUrl, revalidate, settings.currentSettings]);
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hide();
-    }
-  }, [loaded]);
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        SplashScreen.hide();
+        setAppStarted();
+        setStarting(false);
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [starting, redirectTarget]);
 
   // shows the UserWarnings with the top bar
   const [userWarningsHeight, setUserWarningsHeight] = useState(0);
@@ -196,15 +201,23 @@ function RootLayout() {
       <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
         <TopBarHeightContext.Provider value={topBarHeight}>
           <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: {
-                backgroundColor: '#111827',
-                paddingTop: 0,
-                paddingBottom: 0,
-              },
-              animation: 'slide_from_right' as const,
-              animationDuration: 100,
+            screenOptions={({ route }) => {
+              const key = route.key ?? route.name;
+              if (starting) {
+                startupRouteKeys.current.add(key);
+              }
+              return {
+                headerShown: false,
+                contentStyle: {
+                  backgroundColor: '#111827',
+                  paddingTop: 0,
+                  paddingBottom: 0,
+                },
+                animation: startupRouteKeys.current.has(key)
+                  ? 'none'
+                  : 'slide_from_right',
+                animationDuration: 100,
+              };
             }}
           >
             <Stack.Screen
@@ -271,32 +284,51 @@ function RootLayoutWithIntl() {
 
   const [loadedMessages, setMessages] = useState<MessagesType>(enMessages);
   const [currentLocale, setLocale] = useState<AvailableLocale>('en');
-  const [asyncStorageLoaded, setAsyncStorageLoaded] = useState(false);
+  const [bootstrapped, setBootstrapped] = useState(false);
 
   useEffect(() => {
-    Promise.all([AsyncStorage.getItem('server-url')]).then(([serverUrl]) => {
-      if (serverUrl) {
-        dispatch(setServerUrl(serverUrl));
+    (async () => {
+      let locale: string | undefined;
+      try {
+        const serverUrl = await AsyncStorage.getItem('server-url');
+        if (serverUrl) {
+          dispatch(setServerUrl(serverUrl));
+          const serverSettings = await getServerSettings(serverUrl);
+          dispatch(setSettings(serverSettings));
+          const [user] = await Promise.all([
+            prefetch<User>(`${serverUrl}/api/v1/auth/me`),
+            prefetch(`${serverUrl}/api/v1/settings/discover`),
+          ]);
+          locale = getLocale(user, serverSettings);
+        }
+      } catch {
+        /* empty */
       }
-      setAsyncStorageLoaded(true);
-    });
+      if (locale) {
+        loadDisplayNamesLocaleData(locale);
+        setMessages(await loadLocaleData(locale));
+        setLocale(locale as AvailableLocale);
+      }
+      setBootstrapped(true);
+    })();
   }, [dispatch]);
 
   useEffect(() => {
-    const newLocale = user?.settings?.locale
-      ? user.settings.locale
-      : settings.currentSettings?.locale;
+    if (!bootstrapped) {
+      return;
+    }
+    const newLocale = getLocale(user, settings.currentSettings);
     if (setLocale && newLocale) {
       loadDisplayNamesLocaleData(newLocale);
       setLocale(newLocale as AvailableLocale);
     }
-  }, [setLocale, settings.currentSettings?.locale, user]);
+  }, [bootstrapped, setLocale, settings.currentSettings, user]);
 
   useEffect(() => {
     loadLocaleData(currentLocale).then(setMessages);
   }, [currentLocale]);
 
-  if (!asyncStorageLoaded || !fontLoaded) {
+  if (!bootstrapped || !fontLoaded) {
     return null;
   }
 
