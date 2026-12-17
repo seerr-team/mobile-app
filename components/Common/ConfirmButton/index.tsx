@@ -1,13 +1,8 @@
 import Button from '@app/components/Common/Button';
+import Modal from '@app/components/Common/NativeModal';
 import ThemedText from '@app/components/Common/ThemedText';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Animated,
-  Modal,
-  Pressable,
-  View,
-  type ViewInstance,
-} from 'react-native';
+import { Animated, Pressable, View, type ViewInstance } from 'react-native';
 
 interface ConfirmButtonProps {
   onClick: () => void;

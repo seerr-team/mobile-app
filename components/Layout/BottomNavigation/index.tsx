@@ -1,3 +1,4 @@
+import Modal from '@app/components/Common/NativeModal';
 import ThemedText from '@app/components/Common/ThemedText';
 import { Permission, useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
@@ -28,7 +29,6 @@ import { type MessageDescriptor, useIntl } from 'react-intl';
 import {
   Animated,
   Easing,
-  Modal,
   Platform,
   Pressable,
   ScrollView,

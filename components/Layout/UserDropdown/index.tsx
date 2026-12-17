@@ -1,4 +1,5 @@
 import CachedImage from '@app/components/Common/CachedImage';
+import Modal from '@app/components/Common/NativeModal';
 import ThemedText from '@app/components/Common/ThemedText';
 import useServerUrl from '@app/hooks/useServerUrl';
 import { useUser } from '@app/hooks/useUser';
@@ -11,7 +12,6 @@ import { Link, router } from 'expo-router';
 import { type RefObject, useState } from 'react';
 import { useIntl } from 'react-intl';
 import {
-  Modal,
   Platform,
   Pressable,
   StyleSheet,

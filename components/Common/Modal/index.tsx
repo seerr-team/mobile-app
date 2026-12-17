@@ -2,6 +2,7 @@ import type { ButtonType } from '@app/components/Common/Button';
 import Button from '@app/components/Common/Button';
 import CachedImage from '@app/components/Common/CachedImage';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
+import RNModal from '@app/components/Common/NativeModal';
 import ThemedText from '@app/components/Common/ThemedText';
 import globalMessages from '@app/utils/globalMessages';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,7 +12,6 @@ import { useIntl } from 'react-intl';
 import {
   Platform,
   Pressable,
-  Modal as RNModal,
   ScrollView,
   TVFocusGuideView,
   useWindowDimensions,

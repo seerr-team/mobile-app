@@ -1,10 +1,10 @@
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
+import Modal from '@app/components/Common/NativeModal';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
 import { ChevronDown } from '@nandorojo/heroicons/24/solid';
 import { useRef, useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   useWindowDimensions,

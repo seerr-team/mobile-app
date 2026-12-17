@@ -1,3 +1,4 @@
+import Modal from '@app/components/Common/NativeModal';
 import ThemedText from '@app/components/Common/ThemedText';
 import { XMark } from '@nandorojo/heroicons/24/outline';
 import { createContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -5,7 +6,6 @@ import {
   Animated,
   Dimensions,
   Easing,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
