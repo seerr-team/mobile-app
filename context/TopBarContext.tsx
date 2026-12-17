@@ -1,5 +1,5 @@
-import { createContext, useContext } from 'react';
-import { Platform } from 'react-native';
+import { createContext, useContext, useMemo } from 'react';
+import { Platform, type ScrollViewProps } from 'react-native';
 
 export const TOP_BAR_HEIGHT = 64;
 
@@ -7,9 +7,29 @@ export const TopBarHeightContext = createContext(0);
 
 export const useTopBarHeight = () => useContext(TopBarHeightContext);
 
-export const useTopBarFadingEdge = () => {
+type TopBarScrollProps = Pick<
+  ScrollViewProps,
+  | 'fadingEdgeLength'
+  | 'scrollIndicatorInsets'
+  | 'automaticallyAdjustsScrollIndicatorInsets'
+>;
+
+export const useTopBarScrollProps = (): TopBarScrollProps => {
   const topBarHeight = useTopBarHeight();
-  return Platform.OS === 'android' && Platform.isTV && topBarHeight > 0
-    ? { start: topBarHeight, end: 0 }
-    : undefined;
+  return useMemo(() => {
+    if (topBarHeight <= 0) {
+      return {};
+    }
+    if (Platform.OS === 'ios') {
+      // starts the scroll bar below the top bar
+      return {
+        automaticallyAdjustsScrollIndicatorInsets: false,
+        scrollIndicatorInsets: { top: topBarHeight },
+      };
+    }
+    if (Platform.OS === 'android' && Platform.isTV) {
+      return { fadingEdgeLength: { start: topBarHeight, end: 0 } };
+    }
+    return {};
+  }, [topBarHeight]);
 };

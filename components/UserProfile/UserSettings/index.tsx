@@ -9,8 +9,8 @@ import {
 } from '@app/components/Layout/BottomNavigation';
 import ProfileHeader from '@app/components/UserProfile/ProfileHeader';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
@@ -36,7 +36,7 @@ const UserSettings = () => {
   const intl = useIntl();
   const insets = useSafeAreaInsets();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const [currentRoute, setCurrentRoute] = useState<string>();
 
   if (!user && !error) {
@@ -106,7 +106,7 @@ const UserSettings = () => {
     <KeyboardAwareScrollView
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
       extraKeyboardSpace={
         -(BOTTOM_NAVIGATION_HEIGHT + getBottomNavigationInset(insets.bottom))
       }

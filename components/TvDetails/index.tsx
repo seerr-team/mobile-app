@@ -42,8 +42,8 @@ import {
 import Flag from '@app/components/Common/Flag';
 import ThemedText from '@app/components/Common/ThemedText';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useToasts from '@app/hooks/useToasts';
@@ -95,7 +95,7 @@ const TvDetails = () => {
   const searchParams = useLocalSearchParams();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const { locale } = useLocale();
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showManager, setShowManager] = useState(false);
@@ -491,7 +491,7 @@ const TvDetails = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
     >
       {data.backdropPath && (
         <View className="absolute inset-0 -z-10 h-full w-full">

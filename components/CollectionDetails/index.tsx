@@ -11,8 +11,8 @@ import Slider from '@app/components/Slider';
 import StatusBadge from '@app/components/StatusBadge';
 import TitleCard from '@app/components/TitleCard';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
@@ -39,7 +39,7 @@ const CollectionDetails = () => {
   const searchParams = useLocalSearchParams();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const settings = useSettings();
   const { hasPermission } = useUser();
   const [requestModal, setRequestModal] = useState(false);
@@ -284,7 +284,7 @@ const CollectionDetails = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
     >
       {data.backdropPath && (
         <View className="absolute inset-0 -z-10 h-full w-full">

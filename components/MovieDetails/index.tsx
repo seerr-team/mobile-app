@@ -26,8 +26,8 @@ import RequestButton from '@app/components/RequestButton';
 import Slider from '@app/components/Slider';
 import StatusBadge from '@app/components/StatusBadge';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useDeepLinks from '@app/hooks/useDeepLinks';
 import useLocale from '@app/hooks/useLocale';
@@ -87,7 +87,7 @@ const MovieDetails = () => {
   const searchParams = useLocalSearchParams();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const { locale } = useLocale();
   const [showManager, setShowManager] = useState(false);
   const minStudios = 3;
@@ -444,7 +444,7 @@ const MovieDetails = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
     >
       {data.backdropPath && (
         <View className="absolute inset-0 -z-10 h-full w-full">

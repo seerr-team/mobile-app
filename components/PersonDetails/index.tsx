@@ -9,8 +9,8 @@ import ErrorPage from '@app/components/ErrorPage';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
 import TitleCard from '@app/components/TitleCard';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
@@ -35,7 +35,7 @@ const PersonDetails = () => {
   const intl = useIntl();
   const searchParams = useLocalSearchParams();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const [currentMediaType, setCurrentMediaType] = useState<string>('all');
   const { data, error } = useSWR<PersonDetailsType>(
     `${serverUrl}/api/v1/person/${searchParams.personId}`
@@ -272,7 +272,7 @@ const PersonDetails = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
     >
       {(sortedCrew || sortedCast) && (
         <View className="absolute left-0 right-0 top-0 z-0 h-96">

@@ -11,8 +11,8 @@ import Slider from '@app/components/Slider';
 import TmdbTitleCard from '@app/components/TitleCard/TmdbTitleCard';
 import ProfileHeader from '@app/components/UserProfile/ProfileHeader';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
@@ -39,7 +39,7 @@ const UserProfile = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const searchParams = useLocalSearchParams();
   const { user, error } = useUser({
     id: Number(searchParams.userId),
@@ -133,7 +133,7 @@ const UserProfile = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
     >
       {Object.keys(availableTitles).length > 0 && (
         <View className="absolute inset-0 -z-10 h-96 w-full">

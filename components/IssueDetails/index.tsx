@@ -16,8 +16,8 @@ import {
   getBottomNavigationInset,
 } from '@app/components/Layout/BottomNavigation';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useDeepLinks from '@app/hooks/useDeepLinks';
 import useServerUrl from '@app/hooks/useServerUrl';
@@ -62,7 +62,7 @@ const IssueDetails = () => {
   const searchParams = useLocalSearchParams();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const insets = useSafeAreaInsets();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const { user: currentUser, hasPermission } = useUser();
@@ -172,7 +172,7 @@ const IssueDetails = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
       extraKeyboardSpace={
         -(BOTTOM_NAVIGATION_HEIGHT + getBottomNavigationInset(insets.bottom))
       }

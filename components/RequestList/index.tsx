@@ -6,8 +6,8 @@ import ThemedText from '@app/components/Common/ThemedText';
 import Tooltip from '@app/components/Common/Tooltip';
 import RequestItem from '@app/components/RequestList/RequestItem';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
@@ -60,7 +60,7 @@ const RequestList = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const pathname = usePathname();
   const searchParams = useLocalSearchParams();
   const { currentSettings } = useSettings();
@@ -212,7 +212,7 @@ const RequestList = () => {
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="pb-4"
         contentContainerStyle={{ paddingTop: topBarHeight }}
-        fadingEdgeLength={topBarFadingEdge}
+        {...topBarScrollProps}
         className="px-2"
         refreshControl={
           <RefreshControl

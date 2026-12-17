@@ -11,8 +11,8 @@ import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
 import ErrorPage from '@app/components/ErrorPage';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useDebouncedState from '@app/hooks/useDebouncedState';
 import useServerUrl from '@app/hooks/useServerUrl';
@@ -58,7 +58,7 @@ const isMovie = (movie: MovieDetails | TvDetails): movie is MovieDetails => {
 const Blocklist = () => {
   const serverUrl = useServerUrl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   // The page size select of the web pagination is replaced by automatic
   // pagination, so pages keep the web default size
   const currentPageSize = 10;
@@ -143,7 +143,7 @@ const Blocklist = () => {
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="pb-4"
         contentContainerStyle={{ paddingTop: topBarHeight }}
-        fadingEdgeLength={topBarFadingEdge}
+        {...topBarScrollProps}
         className="px-2"
         refreshControl={
           <RefreshControl

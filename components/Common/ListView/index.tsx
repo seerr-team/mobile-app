@@ -3,8 +3,8 @@ import PersonCard from '@app/components/PersonCard';
 import TitleCard from '@app/components/TitleCard';
 import TmdbTitleCard from '@app/components/TitleCard/TmdbTitleCard';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import { Permission, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/utils/globalMessages';
@@ -66,7 +66,7 @@ const ListView = ({
 }: ListViewProps) => {
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const { hasPermission } = useUser();
   // useVerticalScroll(onScrollBottom, !isLoading && !isEmpty && !isReachingEnd);
   const { width, height } = useWindowDimensions();
@@ -237,7 +237,7 @@ const ListView = ({
             alignItems: 'stretch',
             paddingTop: scrollEnabled ? topBarHeight : 0,
           }}
-          fadingEdgeLength={scrollEnabled ? topBarFadingEdge : undefined}
+          {...(scrollEnabled ? topBarScrollProps : {})}
           initialNumToRender={portrait ? 10 : 3}
           maxToRenderPerBatch={portrait ? 10 : 2}
           onEndReached={isLoading ? undefined : onScrollBottom}

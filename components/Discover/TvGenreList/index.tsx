@@ -4,8 +4,8 @@ import { genreColorMap } from '@app/components/Discover/constants';
 import ErrorPage from '@app/components/ErrorPage';
 import GenreCard from '@app/components/GenreCard';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
@@ -20,7 +20,7 @@ const TvGenreList = () => {
   const intl = useIntl();
   const serverUrl = useServerUrl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const { data, error } = useSWR<GenreSliderItem[]>(
     serverUrl + `/api/v1/discover/genreslider/tv`
   );
@@ -42,7 +42,7 @@ const TvGenreList = () => {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="px-2 pb-4"
       contentContainerStyle={{ paddingTop: topBarHeight }}
-      fadingEdgeLength={topBarFadingEdge}
+      {...topBarScrollProps}
     >
       <Header>{intl.formatMessage(messages.seriesgenres)}</Header>
       <View className="flex-row flex-wrap">

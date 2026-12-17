@@ -5,8 +5,8 @@ import SimpleSelect from '@app/components/Common/SimpleSelect';
 import ThemedText from '@app/components/Common/ThemedText';
 import IssueItem from '@app/components/IssueList/IssueItem';
 import {
-  useTopBarFadingEdge,
   useTopBarHeight,
+  useTopBarScrollProps,
 } from '@app/context/TopBarContext';
 import useServerUrl from '@app/hooks/useServerUrl';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
@@ -40,7 +40,7 @@ const IssueList = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
-  const topBarFadingEdge = useTopBarFadingEdge();
+  const topBarScrollProps = useTopBarScrollProps();
   const searchParams = useLocalSearchParams();
   const navigation = useNavigation();
   const [currentFilter, setCurrentFilter] = useState<Filter>(Filter.OPEN);
@@ -157,7 +157,7 @@ const IssueList = () => {
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="pb-4"
         contentContainerStyle={{ paddingTop: topBarHeight }}
-        fadingEdgeLength={topBarFadingEdge}
+        {...topBarScrollProps}
         className="px-2"
         refreshControl={
           <RefreshControl
