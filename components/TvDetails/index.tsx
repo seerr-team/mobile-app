@@ -15,10 +15,10 @@ import StatusBadgeMini from '@app/components/Common/StatusBadgeMini';
 import Tag from '@app/components/Common/Tag';
 import TextLink from '@app/components/Common/TextLink';
 import Tooltip from '@app/components/Common/Tooltip';
+import ErrorPage from '@app/components/ErrorPage';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
 import IssueModal from '@app/components/IssueModal';
-// import ManageSlideOver from '@app/components/ManageSlideOver';
-import ErrorPage from '@app/components/ErrorPage';
+import ManageSlideOver from '@app/components/ManageSlideOver';
 import MediaSlider from '@app/components/MediaSlider';
 import PersonCard from '@app/components/PersonCard';
 import RequestButton from '@app/components/RequestButton';
@@ -35,20 +35,6 @@ import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
 // import { Disclosure, Transition } from '@headlessui/react';
 import {
-  ArrowRightCircle,
-  // Cog,
-  ExclamationTriangle,
-  EyeSlash,
-  Film,
-  MinusCircle,
-  Play,
-  Star,
-} from '@nandorojo/heroicons/24/outline';
-import { ChevronDown } from '@nandorojo/heroicons/24/solid';
-import type { RTRating } from '@server/api/rating/rottentomatoes';
-import { ANIME_KEYWORD_ID } from '@server/api/themoviedb/constants';
-// import { IssueStatus } from '@server/constants/issue';
-import {
   Disclosure,
   DisclosureButton,
   DisclosurePanel,
@@ -62,6 +48,20 @@ import {
 import useServerUrl from '@app/hooks/useServerUrl';
 import useToasts from '@app/hooks/useToasts';
 import {
+  ArrowRightCircle,
+  Cog,
+  ExclamationTriangle,
+  EyeSlash,
+  Film,
+  MinusCircle,
+  Play,
+  Star,
+} from '@nandorojo/heroicons/24/outline';
+import { ChevronDown } from '@nandorojo/heroicons/24/solid';
+import type { RTRating } from '@server/api/rating/rottentomatoes';
+import { ANIME_KEYWORD_ID } from '@server/api/themoviedb/constants';
+import { IssueStatus } from '@server/constants/issue';
+import {
   MediaRequestStatus,
   MediaStatus,
   MediaType,
@@ -73,7 +73,7 @@ import axios from 'axios';
 import { countries } from 'country-flag-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import {
   Children,
   Fragment,
@@ -98,7 +98,7 @@ const TvDetails = () => {
   const topBarFadingEdge = useTopBarFadingEdge();
   const { locale } = useLocale();
   const [showRequestModal, setShowRequestModal] = useState(false);
-  // const [showManager, setShowManager] = useState(false);
+  const [showManager, setShowManager] = useState(false);
   const [showIssueModal, setShowIssueModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [toggleWatchlist, setToggleWatchlist] = useState<boolean>(true);
@@ -131,15 +131,16 @@ const TvDetails = () => {
     [data]
   );
 
-  // useEffect(() => {
-  //   if (router.query.manage === '1') {
-  //     setShowManager(true);
-  //     router.replace({
-  //       pathname: router.pathname,
-  //       query: { tvId: router.query.tvId },
-  //     });
-  //   }
-  // }, [router, router.query.manage]);
+  useEffect(() => {
+    if (searchParams.manage === '1') {
+      setShowManager(true);
+      // router.replace({
+      //   pathname: router.pathname,
+      //   query: { tvId: router.query.tvId },
+      // });
+      router.setParams({ manage: undefined });
+    }
+  }, [searchParams.manage]);
 
   const closeBlocklistModal = useCallback(
     () => setShowBlocklistModal(false),
@@ -544,19 +545,20 @@ const TvDetails = () => {
         }}
         onCancel={() => setShowRequestModal(false)}
       />
-      {/* <ManageSlideOver
+      <ManageSlideOver
         data={data}
         mediaType="tv"
         onClose={() => {
           setShowManager(false);
-          router.replace({
-            pathname: router.pathname,
-            query: { tvId: router.query.tvId },
-          });
+          // the manage param is already dropped when the panel opens
+          // router.replace({
+          //   pathname: router.pathname,
+          //   query: { tvId: router.query.tvId },
+          // });
         }}
         revalidate={() => revalidate()}
         show={showManager}
-      /> */}
+      />
       <View className="mt-4 flex flex-col items-center px-4 pt-2 xl:flex-row xl:items-end">
         <View className="overflow-hidden rounded shadow md:rounded-lg md:shadow-2xl xl:mr-4">
           <CachedImage
@@ -710,14 +712,14 @@ const TvDetails = () => {
                 </Button>
               </Tooltip>
             )}
-          {/* {hasPermission(Permission.MANAGE_REQUESTS) && data.mediaInfo && (
+          {hasPermission(Permission.MANAGE_REQUESTS) && data.mediaInfo && (
             <Tooltip content={intl.formatMessage(messages.manageseries)}>
               <Button
                 buttonType="ghost"
                 onClick={() => setShowManager(true)}
-                className="relative ml-2 first:ml-0"
+                className="relative"
               >
-                <Cog className="!mr-0" />
+                <Cog color="#ffffff" />
                 {hasPermission(
                   [Permission.MANAGE_ISSUES, Permission.VIEW_ISSUES],
                   {
@@ -730,13 +732,13 @@ const TvDetails = () => {
                     ) ?? []
                   ).length > 0 && (
                     <>
-                      <div className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-600" />
-                      <div className="absolute -right-1 -top-1 h-3 w-3 animate-ping rounded-full bg-red-600" />
+                      <View className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-600" />
+                      <View className="absolute -right-1 -top-1 h-3 w-3 animate-ping rounded-full bg-red-600" />
                     </>
                   )}
               </Button>
             </Tooltip>
-          )} */}
+          )}
         </View>
       </View>
       <View className="media-overview px-4">

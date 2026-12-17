@@ -7,31 +7,41 @@ import TmdbLogo from '@app/assets/services/tmdb_logo.png';
 import BlocklistModal from '@app/components/BlocklistModal';
 import Button from '@app/components/Common/Button';
 import CachedImage from '@app/components/Common/CachedImage';
+import Flag from '@app/components/Common/Flag';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import type { PlayButtonLink } from '@app/components/Common/PlayButton';
 import PlayButton from '@app/components/Common/PlayButton';
 import SliderTitleLink from '@app/components/Common/SliderTitleLink';
 import Tag from '@app/components/Common/Tag';
 import TextLink from '@app/components/Common/TextLink';
+import ThemedText from '@app/components/Common/ThemedText';
 import Tooltip from '@app/components/Common/Tooltip';
+import ErrorPage from '@app/components/ErrorPage';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
 import IssueModal from '@app/components/IssueModal';
-// import ManageSlideOver from '@app/components/ManageSlideOver';
-import ErrorPage from '@app/components/ErrorPage';
+import ManageSlideOver from '@app/components/ManageSlideOver';
 import MediaSlider from '@app/components/MediaSlider';
 import PersonCard from '@app/components/PersonCard';
 import RequestButton from '@app/components/RequestButton';
 import Slider from '@app/components/Slider';
 import StatusBadge from '@app/components/StatusBadge';
+import {
+  useTopBarFadingEdge,
+  useTopBarHeight,
+} from '@app/context/TopBarContext';
 import useDeepLinks from '@app/hooks/useDeepLinks';
 import useLocale from '@app/hooks/useLocale';
+import useServerUrl from '@app/hooks/useServerUrl';
 import useSettings from '@app/hooks/useSettings';
+import useToasts from '@app/hooks/useToasts';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import { sortCrewPriority } from '@app/utils/creditHelpers';
+import getSeerrMessages from '@app/utils/getSeerrMessages';
+import globalMessages from '@app/utils/globalMessages';
 import {
   ArrowRightCircle,
   Cloud,
-  // Cog,
+  Cog,
   ExclamationTriangle,
   EyeSlash,
   Film,
@@ -46,17 +56,7 @@ import {
   ChevronDoubleUp,
 } from '@nandorojo/heroicons/24/solid';
 import { type RatingResponse } from '@server/api/ratings';
-// import { IssueStatus } from '@server/constants/issue';
-import Flag from '@app/components/Common/Flag';
-import ThemedText from '@app/components/Common/ThemedText';
-import {
-  useTopBarFadingEdge,
-  useTopBarHeight,
-} from '@app/context/TopBarContext';
-import useServerUrl from '@app/hooks/useServerUrl';
-import useToasts from '@app/hooks/useToasts';
-import getSeerrMessages from '@app/utils/getSeerrMessages';
-import globalMessages from '@app/utils/globalMessages';
+import { IssueStatus } from '@server/constants/issue';
 import { MediaStatus, MediaType } from '@server/constants/media';
 import { MediaServerType } from '@server/constants/server';
 import type { MovieDetails as MovieDetailsType } from '@server/models/Movie';
@@ -89,7 +89,7 @@ const MovieDetails = () => {
   const topBarHeight = useTopBarHeight();
   const topBarFadingEdge = useTopBarFadingEdge();
   const { locale } = useLocale();
-  // const [showManager, setShowManager] = useState(false);
+  const [showManager, setShowManager] = useState(false);
   const minStudios = 3;
   const [showMoreStudios, setShowMoreStudios] = useState(false);
   const [showIssueModal, setShowIssueModal] = useState(false);
@@ -127,15 +127,16 @@ const MovieDetails = () => {
     [data]
   );
 
-  // useEffect(() => {
-  //   if (router.query.manage === '1') {
-  //     setShowManager(true);
-  //     router.replace({
-  //       pathname: router.pathname,
-  //       query: { movieId: router.query.movieId },
-  //     });
-  //   }
-  // }, [router, router.query.manage]);
+  useEffect(() => {
+    if (searchParams.manage === '1') {
+      setShowManager(true);
+      // router.replace({
+      //   pathname: router.pathname,
+      //   query: { movieId: router.query.movieId },
+      // });
+      router.setParams({ manage: undefined });
+    }
+  }, [searchParams.manage]);
 
   const closeBlocklistModal = useCallback(
     () => setShowBlocklistModal(false),
@@ -479,19 +480,20 @@ const MovieDetails = () => {
         mediaType="movie"
         tmdbId={data.id}
       />
-      {/* <ManageSlideOver
+      <ManageSlideOver
         data={data}
         mediaType="movie"
         onClose={() => {
           setShowManager(false);
-          router.replace({
-            pathname: router.pathname,
-            query: { movieId: searchParams.movieId },
-          });
+          // the manage param is already dropped when the panel opens
+          // router.replace({
+          //   pathname: router.pathname,
+          //   query: { movieId: searchParams.movieId },
+          // });
         }}
         revalidate={() => revalidate()}
         show={showManager}
-      /> */}
+      />
       <BlocklistModal
         tmdbId={data.id}
         type="movie"
@@ -659,7 +661,7 @@ const MovieDetails = () => {
                 </Button>
               </Tooltip>
             )}
-          {/* {hasPermission(Permission.MANAGE_REQUESTS) &&
+          {hasPermission(Permission.MANAGE_REQUESTS) &&
             data.mediaInfo &&
             (data.mediaInfo.jellyfinMediaId ||
               data.mediaInfo.jellyfinMediaId4k ||
@@ -669,9 +671,9 @@ const MovieDetails = () => {
                 <Button
                   buttonType="ghost"
                   onClick={() => setShowManager(true)}
-                  className="relative ml-2 first:ml-0"
+                  className="relative"
                 >
-                  <Cog className="!mr-0" />
+                  <Cog color="#ffffff" />
                   {hasPermission(
                     [Permission.MANAGE_ISSUES, Permission.VIEW_ISSUES],
                     {
@@ -690,7 +692,7 @@ const MovieDetails = () => {
                     )}
                 </Button>
               </Tooltip>
-            )} */}
+            )}
         </View>
       </View>
       <View className="media-overview px-4">

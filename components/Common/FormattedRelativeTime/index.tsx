@@ -11,13 +11,13 @@ export type FormattedRelativeTimeProps = {
 const formatRelativeTime = (value: Date, numeric: Numeric = 'auto') => {
   let diff = Math.floor((value.getTime() - Date.now()) / 1000);
   let unit: Unit = 'second';
-  if (-diff >= 86400) {
+  if (Math.abs(diff) >= 86400) {
     unit = 'day';
     diff = diff / 86400;
-  } else if (-diff >= 3600) {
+  } else if (Math.abs(diff) >= 3600) {
     unit = 'hour';
     diff = diff / 3600;
-  } else if (-diff >= 60) {
+  } else if (Math.abs(diff) >= 60) {
     unit = 'minute';
     diff = diff / 60;
   }

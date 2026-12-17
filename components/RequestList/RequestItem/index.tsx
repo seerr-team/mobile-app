@@ -671,7 +671,6 @@ const RequestItem = ({
                 disabled={isRetrying}
                 onClick={() => retryRequest()}
               >
-                {/* web: <ArrowPathIcon className="animate-spin" style={{ animationDirection: 'reverse' }} /> */}
                 {isRetrying ? (
                   <LoadingSpinner size={20} />
                 ) : (
