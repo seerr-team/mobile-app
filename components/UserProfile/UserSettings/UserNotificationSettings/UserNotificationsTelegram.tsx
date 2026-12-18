@@ -12,6 +12,7 @@ import globalMessages from '@app/utils/globalMessages';
 import { ArrowDownOnSquare } from '@nandorojo/heroicons/24/outline';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
 import axios from 'axios';
+import { useLocalSearchParams } from 'expo-router';
 import { Formik } from 'formik';
 import { useIntl } from 'react-intl';
 import { Linking, Pressable, View } from 'react-native';
@@ -26,8 +27,8 @@ const UserTelegramSettings = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
   const { addToast } = useToasts();
-  // const { user } = useUser({ id: Number(router.query.userId) });
-  const { user } = useUser();
+  const searchParams = useLocalSearchParams();
+  const { user } = useUser({ id: Number(searchParams.userId) });
   const {
     data,
     error,

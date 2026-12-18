@@ -13,6 +13,7 @@ import getSeerrMessages from '@app/utils/getSeerrMessages';
 import { Envelope } from '@nandorojo/heroicons/24/solid';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
 import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { View } from 'react-native';
@@ -30,8 +31,8 @@ const messages = getSeerrMessages(
 const UserNotificationSettings = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
-  // const { user } = useUser({ id: Number(router.query.userId) });
-  const { user } = useUser();
+  const searchParams = useLocalSearchParams();
+  const { user } = useUser({ id: Number(searchParams.userId) });
   const { data, error } = useSWR<UserSettingsNotificationsResponse>(
     user ? `${serverUrl}/api/v1/user/${user?.id}/settings/notifications` : null
   );

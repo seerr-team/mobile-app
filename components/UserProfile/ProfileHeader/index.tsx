@@ -119,9 +119,8 @@ const ProfileHeader = ({ user, isSettingsPage }: ProfileHeaderProps) => {
             </ThemedText>
           </Button>
         )}
-        {loggedInUser?.id === user.id &&
-        // (loggedInUser?.id === user.id ||
-        //   (user.id !== 1 && hasPermission(Permission.MANAGE_USERS))) &&
+        {(loggedInUser?.id === user.id ||
+          (user.id !== 1 && hasPermission(Permission.MANAGE_USERS))) &&
         !isSettingsPage ? (
           <Button
             buttonType="ghost"

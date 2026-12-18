@@ -13,6 +13,7 @@ import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
 import { ArrowDownOnSquare } from '@nandorojo/heroicons/24/outline';
 import axios from 'axios';
+import { useLocalSearchParams } from 'expo-router';
 import { Formik } from 'formik';
 import { useIntl } from 'react-intl';
 import { View } from 'react-native';
@@ -28,9 +29,11 @@ const UserPasswordChange = () => {
   const intl = useIntl();
   const settings = useSettings();
   const { addToast } = useToasts();
+  const searchParams = useLocalSearchParams();
   const { user: currentUser } = useUser();
-  // const { user, hasPermission } = useUser({ id: Number(router.query.userId) });
-  const { user, hasPermission } = useUser();
+  const { user, hasPermission } = useUser({
+    id: Number(searchParams.userId),
+  });
   const {
     data,
     error,

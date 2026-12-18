@@ -16,6 +16,7 @@ import { Trash } from '@nandorojo/heroicons/24/solid';
 import { MediaServerType } from '@server/constants/server';
 import axios from 'axios';
 import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { View } from 'react-native';
@@ -43,13 +44,13 @@ const UserLinkedAccountsSettings = () => {
   const serverUrl = useServerUrl();
   const intl = useIntl();
   const settings = useSettings();
+  const searchParams = useLocalSearchParams();
   const { user: currentUser } = useUser();
   const {
     user,
     hasPermission,
     revalidate: revalidateUser,
-    // } = useUser({ id: Number(router.query.userId) });
-  } = useUser();
+  } = useUser({ id: Number(searchParams.userId) });
   const { data: passwordInfo } = useSWR<{ hasPassword: boolean }>(
     user ? `${serverUrl}/api/v1/user/${user?.id}/settings/password` : null
   );
@@ -150,7 +151,7 @@ const UserLinkedAccountsSettings = () => {
     currentUser?.id !== 1
   ) {
     return (
-      <>
+      <View className="px-4">
         <View className="mb-6">
           <ThemedText className="heading">
             {intl.formatMessage(messages.linkedAccounts)}
@@ -160,7 +161,7 @@ const UserLinkedAccountsSettings = () => {
           title={intl.formatMessage(messages.noPermissionDescription)}
           type="error"
         />
-      </>
+      </View>
     );
   }
 

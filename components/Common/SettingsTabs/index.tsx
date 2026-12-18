@@ -3,7 +3,7 @@ import { useUser } from '@app/hooks/useUser';
 import type { Permission } from '@server/lib/permissions';
 import { hasPermission } from '@server/lib/permissions';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 export interface SettingsRoute {
   text: string;
@@ -107,8 +107,13 @@ const SettingsTabs = ({
           </View>
         </View>
       ) : (
-        <View className="hide-scrollbar overflow-x-scroll border-b border-gray-600">
-          <View className="flex flex-row" data-testid="settings-nav-desktop">
+        <View className="border-b border-gray-600">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            data-testid="settings-nav-desktop"
+          >
             {settingsRoutes
               .filter(
                 (route) =>
@@ -134,7 +139,7 @@ const SettingsTabs = ({
                   {route.text}
                 </SettingsLink>
               ))}
-          </View>
+          </ScrollView>
         </View>
       )}
     </>

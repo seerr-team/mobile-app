@@ -2,12 +2,12 @@ import Badge from '@app/components/Common/Badge';
 import Button from '@app/components/Common/Button';
 import Checkbox from '@app/components/Common/Checkbox';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
-import LanguageSelector from '@app/components/LanguageSelector';
-// import QuotaSelector from '@app/components/QuotaSelector';
 import SimpleSelect from '@app/components/Common/SimpleSelect';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
 import ErrorPage from '@app/components/ErrorPage';
+import LanguageSelector from '@app/components/LanguageSelector';
+import QuotaSelector from '@app/components/QuotaSelector';
 import RegionSelector from '@app/components/RegionSelector';
 // import useLocale from '@app/hooks/useLocale';
 import useServerUrl from '@app/hooks/useServerUrl';
@@ -22,6 +22,7 @@ import type { UserSettingsGeneralResponse } from '@server/interfaces/api/userSet
 // import type { AvailableLocale } from '@server/types/languages';
 import useToasts from '@app/hooks/useToasts';
 import axios from 'axios';
+import { useLocalSearchParams } from 'expo-router';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -41,14 +42,15 @@ const UserGeneralSettings = () => {
   // const { locale, setLocale } = useLocale();
   const [movieQuotaEnabled, setMovieQuotaEnabled] = useState(false);
   const [tvQuotaEnabled, setTvQuotaEnabled] = useState(false);
+  const searchParams = useLocalSearchParams();
   const {
     user,
     hasPermission,
     revalidate: revalidateUser,
   } = useUser({
-    // id: Number(router.query.userId),
+    id: Number(searchParams.userId),
   });
-  // const { user: currentUser, hasPermission: currentHasPermission } = useUser();
+  const { hasPermission: currentHasPermission } = useUser();
   const { currentSettings } = useSettings();
   const {
     data,
@@ -410,27 +412,26 @@ const UserGeneralSettings = () => {
                   </View>
                 </View>
               </View>
-              {/* {currentHasPermission(Permission.MANAGE_USERS) &&
+              {currentHasPermission(Permission.MANAGE_USERS) &&
                 !hasPermission(Permission.MANAGE_USERS) && (
                   <>
-                    <div className="form-row">
-                      <label htmlFor="movieQuotaLimit" className="text-label text-gray-400 font-bold mb-1">
-                        <span>
-                          {intl.formatMessage(messages.movierequestlimit)}
-                        </span>
-                      </label>
-                      <div className="form-input-area w-full">
-                        <div className="flex flex-col">
-                          <div className="mb-4 flex flex-row items-center">
-                            <input
-                              type="checkbox"
-                              checked={movieQuotaEnabled}
-                              onChange={() => setMovieQuotaEnabled((s) => !s)}
+                    <View className="form-row">
+                      <ThemedText className="text-label mb-1 font-bold text-gray-400">
+                        {intl.formatMessage(messages.movierequestlimit)}
+                      </ThemedText>
+                      <View className="form-input-area w-full">
+                        <View className="flex flex-col">
+                          <View className="mb-4 flex flex-row items-center">
+                            <Checkbox
+                              value={movieQuotaEnabled}
+                              onValueChange={() =>
+                                setMovieQuotaEnabled((s) => !s)
+                              }
                             />
-                            <span className="ml-2 text-gray-300">
+                            <ThemedText className="ml-2 text-gray-300">
                               {intl.formatMessage(messages.enableOverride)}
-                            </span>
-                          </div>
+                            </ThemedText>
+                          </View>
                           <QuotaSelector
                             isDisabled={!movieQuotaEnabled}
                             dayFieldName="movieQuotaDays"
@@ -450,27 +451,24 @@ const UserGeneralSettings = () => {
                                 : undefined
                             }
                           />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="form-row">
-                      <label htmlFor="tvQuotaLimit" className="text-label text-gray-400 font-bold mb-1">
-                        <span>
-                          {intl.formatMessage(messages.seriesrequestlimit)}
-                        </span>
-                      </label>
-                      <div className="form-input-area w-full">
-                        <div className="flex flex-col">
-                          <div className="mb-4 flex flex-row items-center">
-                            <input
-                              type="checkbox"
-                              checked={tvQuotaEnabled}
-                              onChange={() => setTvQuotaEnabled((s) => !s)}
+                        </View>
+                      </View>
+                    </View>
+                    <View className="form-row">
+                      <ThemedText className="text-label mb-1 font-bold text-gray-400">
+                        {intl.formatMessage(messages.seriesrequestlimit)}
+                      </ThemedText>
+                      <View className="form-input-area w-full">
+                        <View className="flex flex-col">
+                          <View className="mb-4 flex flex-row items-center">
+                            <Checkbox
+                              value={tvQuotaEnabled}
+                              onValueChange={() => setTvQuotaEnabled((s) => !s)}
                             />
-                            <span className="ml-2 text-gray-300">
+                            <ThemedText className="ml-2 text-gray-300">
                               {intl.formatMessage(messages.enableOverride)}
-                            </span>
-                          </div>
+                            </ThemedText>
+                          </View>
                           <QuotaSelector
                             isDisabled={!tvQuotaEnabled}
                             dayFieldName="tvQuotaDays"
@@ -490,11 +488,11 @@ const UserGeneralSettings = () => {
                                 : undefined
                             }
                           />
-                        </div>
-                      </div>
-                    </div>
+                        </View>
+                      </View>
+                    </View>
                   </>
-                )} */}
+                )}
               {hasPermission(
                 [Permission.AUTO_REQUEST, Permission.AUTO_REQUEST_MOVIE],
                 { type: 'or' }

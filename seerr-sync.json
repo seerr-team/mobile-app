@@ -20,6 +20,7 @@
     "app/login.tsx": "src/pages/login",
     "app/requests.tsx": "src/pages/requests",
     "app/profile/settings.tsx": "src/pages/profile/settings",
+    "app/users/[userId]/settings.tsx": "src/pages/users/[userId]/settings",
     "app/_layout.tsx": "src/pages/_app.tsx",
     "app/+not-found.tsx": "src/pages/404.tsx",
     "components/ErrorPage/index.tsx": "src/pages/_error.tsx",

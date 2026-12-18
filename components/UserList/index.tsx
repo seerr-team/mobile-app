@@ -995,26 +995,21 @@ const UserList = () => {
                           className={columnWidths.actions}
                         >
                           <View className="flex w-full flex-col gap-1 sm:flex-row sm:gap-2">
-                            {/* <Button
-                            buttonType="warning"
-                            disabled={user.id === 1 && currentUser?.id !== 1}
-                            onClick={() =>
-                              router.push(
-                                '/users/[userId]/settings',
-                                `/users/${user.id}/settings`
-                              )
-                            }
-                          > */}
-                            {user.id === currentUser?.id && (
-                              <Button
-                                buttonType="warning"
-                                className="items-center self-stretch sm:flex-1"
-                                numberOfLines={1}
-                                onClick={() => router.push('/profile/settings')}
-                              >
-                                {intl.formatMessage(globalMessages.edit)}
-                              </Button>
-                            )}
+                            <Button
+                              buttonType="warning"
+                              className="items-center self-stretch sm:flex-1"
+                              numberOfLines={1}
+                              disabled={user.id === 1 && currentUser?.id !== 1}
+                              onClick={() =>
+                                router.push(
+                                  user.id === currentUser?.id
+                                    ? '/profile/settings'
+                                    : `/users/${user.id}/settings`
+                                )
+                              }
+                            >
+                              {intl.formatMessage(globalMessages.edit)}
+                            </Button>
                             <Button
                               buttonType="danger"
                               className="items-center self-stretch sm:flex-1"

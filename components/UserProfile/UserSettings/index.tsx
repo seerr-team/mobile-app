@@ -16,6 +16,7 @@ import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import { hasPermission, Permission } from '@server/lib/permissions';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { View } from 'react-native';
@@ -25,14 +26,15 @@ import UserGeneralSettings from './UserGeneralSettings';
 import UserLinkedAccountsSettings from './UserLinkedAccountsSettings';
 import UserNotificationSettings from './UserNotificationSettings';
 import UserPasswordChange from './UserPasswordChange';
+import UserPermissions from './UserPermissions';
 
 const messages = getSeerrMessages('components.UserProfile.UserSettings');
 
 const UserSettings = () => {
+  const searchParams = useLocalSearchParams();
   const settings = useSettings();
   const { user: currentUser } = useUser();
-  // const { user, error } = useUser({ id: Number(router.query.userId) });
-  const { user, error } = useUser();
+  const { user, error } = useUser({ id: Number(searchParams.userId) });
   const intl = useIntl();
   const insets = useSafeAreaInsets();
   const topBarHeight = useTopBarHeight();
@@ -78,23 +80,26 @@ const UserSettings = () => {
       text: intl.formatMessage(messages.menuNotifications),
       component: UserNotificationSettings,
     },
-    // {
-    //   text: intl.formatMessage(messages.menuPermissions),
-    //   key: 'permissions',
-    // },
+    {
+      key: 'permissions',
+      text: intl.formatMessage(messages.menuPermissions),
+      requiredPermission: Permission.MANAGE_USERS,
+      hidden: currentUser?.id !== 1 && currentUser?.id === user.id,
+      component: UserPermissions,
+    },
   ];
 
   if (currentUser?.id !== 1 && user.id === 1) {
     return (
-      <>
+      <View style={{ paddingTop: topBarHeight }}>
         <ProfileHeader user={user} isSettingsPage />
-        <View className="mt-6">
+        <View className="mt-6 px-4">
           <Alert
             title={intl.formatMessage(messages.unauthorizedDescription)}
             type="error"
           />
         </View>
-      </>
+      </View>
     );
   }
 
