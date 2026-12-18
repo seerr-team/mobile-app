@@ -25,7 +25,8 @@ const SearchInput = () => {
       if (pathname === '/search') {
         router.setParams({ query: text });
       } else {
-        router.replace({ pathname: '/search', params: { query: text } });
+        // not replace: it would unmount the tabs
+        router.navigate({ pathname: '/search', params: { query: text } });
       }
     } else {
       inputRef.current?.blur();
@@ -63,7 +64,11 @@ const SearchInput = () => {
           setFocused(false);
           if (searchValue === '' && pathname === '/search') {
             setIsOpen(false);
-            router.replace('');
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace('/');
+            }
           }
         }}
       />

@@ -13,6 +13,7 @@
     "utils/globalMessages.ts": "src/i18n/globalMessages.ts",
     "components/SearchInput/index.tsx": "src/components/Layout/SearchInput",
     "components/Layout/BottomNavigation/index.tsx": "src/components/Layout/MobileMenu",
+    "app/(tabs)/index.tsx": "src/pages/index",
     "app/discover/movies.tsx": "src/pages/discover/movies",
     "app/discover/tv.tsx": "src/pages/discover/tv",
     "app/discover/movies/studio/[studioId].tsx": "src/pages/discover/movies/studio/[studioId]",
@@ -32,6 +33,13 @@
     "store/serverSettingsSlice.ts": "src/context/SettingsContext.tsx"
   },
   "mobileOnly": [
+    "app/(tabs)/_layout.tsx",
+    "app/(tabs)/tab/blocklist.tsx",
+    "app/(tabs)/tab/discover/movies.tsx",
+    "app/(tabs)/tab/discover/tv.tsx",
+    "app/(tabs)/tab/issues.tsx",
+    "app/(tabs)/tab/requests.tsx",
+    "app/(tabs)/tab/users.tsx",
     "components/Common/AsyncSelect/index.tsx",
     "components/Common/Checkbox/index.tsx",
     "components/Common/DateInput/index.tsx",

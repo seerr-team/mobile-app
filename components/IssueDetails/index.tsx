@@ -155,7 +155,7 @@ const IssueDetails = () => {
         appearance: 'success',
         autoDismiss: true,
       });
-      router.dismissTo('/issues');
+      router.dismissTo('/tab/issues');
     } catch {
       addToast(intl.formatMessage(messages.toastissuedeletefailed), {
         appearance: 'error',
