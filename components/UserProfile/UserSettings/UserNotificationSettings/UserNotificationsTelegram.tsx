@@ -1,4 +1,5 @@
 import Button from '@app/components/Common/Button';
+import Checkbox from '@app/components/Common/Checkbox';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import TextInput from '@app/components/Common/TextInput';
 import ThemedText from '@app/components/Common/ThemedText';
@@ -11,9 +12,7 @@ import globalMessages from '@app/utils/globalMessages';
 import { ArrowDownOnSquare } from '@nandorojo/heroicons/24/outline';
 import type { UserSettingsNotificationsResponse } from '@server/interfaces/api/userSettingsInterfaces';
 import axios from 'axios';
-import Checkbox from 'expo-checkbox';
 import { Formik } from 'formik';
-import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Linking, Pressable, View } from 'react-native';
 import useSWR from 'swr';
@@ -36,7 +35,6 @@ const UserTelegramSettings = () => {
   } = useSWR<UserSettingsNotificationsResponse>(
     user ? `${serverUrl}/api/v1/user/${user?.id}/settings/notifications` : null
   );
-  const [checkboxFocused, setCheckboxFocused] = useState(false);
 
   const UserNotificationsTelegramSchema = Yup.object().shape({
     telegramChatId: Yup.string()
@@ -217,20 +215,6 @@ const UserTelegramSettings = () => {
                     value={values.telegramSendSilently}
                     onValueChange={(newValue) =>
                       setFieldValue('telegramSendSilently', newValue)
-                    }
-                    onFocus={() => setCheckboxFocused(true)}
-                    onBlur={() => setCheckboxFocused(false)}
-                    style={
-                      checkboxFocused
-                        ? { borderColor: '#4f46e5', borderWidth: 2 }
-                        : {}
-                    }
-                    color={
-                      checkboxFocused
-                        ? '#6366f1'
-                        : values.telegramSendSilently
-                          ? '#4f46e5'
-                          : '#ffffff'
                     }
                   />
                 </View>

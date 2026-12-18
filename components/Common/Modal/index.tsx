@@ -12,11 +12,11 @@ import { useIntl } from 'react-intl';
 import {
   Platform,
   Pressable,
-  ScrollView,
   TVFocusGuideView,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ModalProps {
@@ -144,17 +144,23 @@ const Modal = ({
         animationType="fade"
         onRequestClose={() => onCancel && onCancel()}
       >
-        <View className="flex-1 items-center justify-center">
+        <View
+          className={`flex-1 ${loading ? 'items-center justify-center' : ''}`}
+        >
           {loading ? (
             <>
               {background}
               <LoadingSpinner />
             </>
           ) : (
-            <ScrollView
+            <KeyboardAwareScrollView
               keyboardShouldPersistTaps="handled"
-              className="w-full"
-              contentContainerClassName="flex justify-center items-center flex-grow"
+              bottomOffset={16}
+              contentContainerStyle={{
+                flexGrow: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
             >
               {background}
               <TVFocusGuideView
@@ -277,7 +283,7 @@ const Modal = ({
                   </View>
                 )}
               </TVFocusGuideView>
-            </ScrollView>
+            </KeyboardAwareScrollView>
           )}
         </View>
       </RNModal>

@@ -1,8 +1,7 @@
+import Checkbox from '@app/components/Common/Checkbox';
 import ThemedText from '@app/components/Common/ThemedText';
 import type { NotificationItem } from '@app/components/NotificationTypeSelector';
 import { hasNotificationType } from '@app/components/NotificationTypeSelector';
-import Checkbox from 'expo-checkbox';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 
@@ -19,7 +18,6 @@ const NotificationType = ({
   onUpdate,
   parent,
 }: NotificationTypeProps) => {
-  const [checkboxFocused, setCheckboxFocused] = useState(false);
   const checkboxChecked =
     hasNotificationType(option.value, currentTypes) ||
     (!!parent?.value && hasNotificationType(parent.value, currentTypes));
@@ -35,8 +33,6 @@ const NotificationType = ({
         <View className="mt-2 flex h-5 flex-row items-center">
           <Checkbox
             value={checkboxChecked}
-            onFocus={() => setCheckboxFocused(true)}
-            onBlur={() => setCheckboxFocused(false)}
             disabled={
               !!parent?.value && hasNotificationType(parent.value, currentTypes)
             }
@@ -47,16 +43,6 @@ const NotificationType = ({
                   : currentTypes + option.value
               );
             }}
-            style={
-              checkboxFocused ? { borderColor: '#4f46e5', borderWidth: 2 } : {}
-            }
-            color={
-              checkboxFocused
-                ? '#6366f1'
-                : checkboxChecked
-                  ? '#4f46e5'
-                  : '#ffffff'
-            }
           />
         </View>
         <Pressable

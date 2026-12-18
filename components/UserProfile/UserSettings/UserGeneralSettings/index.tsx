@@ -1,5 +1,6 @@
 import Badge from '@app/components/Common/Badge';
 import Button from '@app/components/Common/Button';
+import Checkbox from '@app/components/Common/Checkbox';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import LanguageSelector from '@app/components/LanguageSelector';
 // import QuotaSelector from '@app/components/QuotaSelector';
@@ -21,7 +22,6 @@ import type { UserSettingsGeneralResponse } from '@server/interfaces/api/userSet
 // import type { AvailableLocale } from '@server/types/languages';
 import useToasts from '@app/hooks/useToasts';
 import axios from 'axios';
-import Checkbox from 'expo-checkbox';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -41,9 +41,6 @@ const UserGeneralSettings = () => {
   // const { locale, setLocale } = useLocale();
   const [movieQuotaEnabled, setMovieQuotaEnabled] = useState(false);
   const [tvQuotaEnabled, setTvQuotaEnabled] = useState(false);
-  const [watchlistSyncMoviesFocused, setWatchlistSyncMoviesFocused] =
-    useState(false);
-  const [watchlistSyncTvFocused, setWatchlistSyncTvFocused] = useState(false);
   const {
     user,
     hasPermission,
@@ -536,20 +533,6 @@ const UserGeneralSettings = () => {
                         onValueChange={(value) => {
                           setFieldValue('watchlistSyncMovies', value);
                         }}
-                        onFocus={() => setWatchlistSyncMoviesFocused(true)}
-                        onBlur={() => setWatchlistSyncMoviesFocused(false)}
-                        style={
-                          watchlistSyncMoviesFocused
-                            ? { borderColor: '#4f46e5', borderWidth: 2 }
-                            : {}
-                        }
-                        color={
-                          watchlistSyncMoviesFocused
-                            ? '#6366f1'
-                            : values.watchlistSyncMovies
-                              ? '#4f46e5'
-                              : '#ffffff'
-                        }
                       />
                     </View>
                   </View>
@@ -592,20 +575,6 @@ const UserGeneralSettings = () => {
                         onValueChange={(value) => {
                           setFieldValue('watchlistSyncTv', value);
                         }}
-                        onFocus={() => setWatchlistSyncTvFocused(true)}
-                        onBlur={() => setWatchlistSyncTvFocused(false)}
-                        style={
-                          watchlistSyncTvFocused
-                            ? { borderColor: '#4f46e5', borderWidth: 2 }
-                            : {}
-                        }
-                        color={
-                          watchlistSyncTvFocused
-                            ? '#6366f1'
-                            : values.watchlistSyncTv
-                              ? '#4f46e5'
-                              : '#ffffff'
-                        }
                       />
                     </View>
                   </View>

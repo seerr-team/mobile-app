@@ -32,6 +32,7 @@
   },
   "mobileOnly": [
     "components/Common/AsyncSelect/index.tsx",
+    "components/Common/Checkbox/index.tsx",
     "components/Common/DateInput/index.tsx",
     "components/Common/Disclosure/index.tsx",
     "components/Common/FormattedRelativeTime/index.tsx",
