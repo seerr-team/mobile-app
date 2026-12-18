@@ -49,11 +49,13 @@
     "components/Common/TextLink/index.tsx",
     "components/Common/ThemedText/index.tsx",
     "components/Common/TvDropdown/index.tsx",
+    "components/Layout/NativeTabs/index.tsx",
     "components/ToastContainer/index.tsx",
     "hooks/useServerUrl.ts",
     "store/appSettingsSlice.ts",
     "store/index.ts",
     "utils/dropdownHelpers.ts",
+    "utils/hasNativeTabs.ts",
     "utils/withAfterInteractions.tsx"
   ],
   "ignore": [

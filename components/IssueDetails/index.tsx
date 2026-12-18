@@ -26,6 +26,7 @@ import useToasts from '@app/hooks/useToasts';
 import { Permission, useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
 import globalMessages from '@app/utils/globalMessages';
+import { HAS_NATIVE_TABS } from '@app/utils/hasNativeTabs';
 import {
   ChatBubbleOvalLeftEllipsis,
   CheckCircle,
@@ -155,7 +156,8 @@ const IssueDetails = () => {
         appearance: 'success',
         autoDismiss: true,
       });
-      router.dismissTo('/tab/issues');
+      // the native bar may have no issues tab
+      router.dismissTo(HAS_NATIVE_TABS ? '/issues' : '/tab/issues');
     } catch {
       addToast(intl.formatMessage(messages.toastissuedeletefailed), {
         appearance: 'error',
