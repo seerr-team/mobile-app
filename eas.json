@@ -19,6 +19,7 @@
         }
       },
       "ios": {
+        "autoIncrement": true,
         "env": {
           "EXPO_TV": "0"
         }
@@ -41,6 +42,21 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "production",
+        "releaseStatus": "draft"
+      },
+      "ios": {
+        "ascAppId": "6847824367"
+      }
+    },
+    "preview": {
+      "extends": "production",
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed"
+      }
+    }
   }
 }

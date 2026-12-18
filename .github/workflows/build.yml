@@ -5,6 +5,7 @@ name: Build Expo App
 on:
   workflow_dispatch:
   push:
+    # v1.2.3 is a release, v1.2.3-beta.1 (any version with a hyphen) is a pre-release for testers
     tags:
       - 'v*'
 
@@ -162,6 +163,70 @@ jobs:
   #         name: ${{ github.ref_type == 'tag' && format('seerr-tv-{0}.ipa', github.ref_name) || 'seerr-tv.ipa' }}
   #         path: ./${{ github.ref_type == 'tag' && format('seerr-tv-{0}.ipa', github.ref_name) || 'seerr-tv.ipa' }}
 
+  submit-android:
+    needs: build-android-aab
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: 🏗 Setup repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: 🏗 Setup Node
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 22.x
+
+      - name: 🏗 Setup Expo and EAS
+        uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8.2.1
+        with:
+          token: ${{ secrets.EXPO_TOKEN }}
+          expo-version: latest
+          eas-version: latest
+          packager: npm
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 📥 Fetch AAB artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: seerr-${{ github.ref_name }}.aab
+
+      - name: 🏪 Upload to Google Play
+        run: eas submit --non-interactive --platform android --profile ${{ contains(github.ref_name, '-') && 'preview' || 'production' }} --path "./seerr-${GITHUB_REF_NAME}.aab"
+
+  submit-ios-phone:
+    needs: build-ios-phone
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: 🏗 Setup repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: 🏗 Setup Node
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 22.x
+
+      - name: 🏗 Setup Expo and EAS
+        uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8.2.1
+        with:
+          token: ${{ secrets.EXPO_TOKEN }}
+          expo-version: latest
+          eas-version: latest
+          packager: npm
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 📥 Fetch IPA artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: seerr-${{ github.ref_name }}.ipa
+
+      - name: 🏪 Upload to App Store Connect
+        run: eas submit --non-interactive --platform ios --profile production --path "./seerr-${GITHUB_REF_NAME}.ipa"
+
   release:
     needs:
       - build-android
@@ -185,6 +250,9 @@ jobs:
           pattern: seerr-*
           merge-multiple: true
 
+      - name: 🙈 Ignore the other pre-release tags
+        run: git tag -l 'v*-*' | grep -vxF "${GITHUB_REF_NAME}" | xargs -r git tag -d
+
       - name: 🛠 Generate a changelog
         id: changelog
         uses: orhun/git-cliff-action@e16f179f0be49ecdfe63753837f20b9531642772 # v4.7.0
@@ -196,7 +264,7 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
 
       - name: 🚀 Create GitHub Release
-        run: gh release create ${GITHUB_REF_NAME} -t "Release ${GITHUB_REF_NAME}" -n "${RELEASE_BODY}" ./seerr*.apk ./seerr*.aab ./seerr*.ipa
+        run: gh release create ${GITHUB_REF_NAME} -t "Release ${GITHUB_REF_NAME}" -n "${RELEASE_BODY}" ${{ contains(github.ref_name, '-') && '--prerelease' || '' }} ./seerr*.apk ./seerr*.aab ./seerr*.ipa
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_BODY: ${{ steps.changelog.outputs.content }}
