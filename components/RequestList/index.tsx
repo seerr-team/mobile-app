@@ -24,7 +24,12 @@ import {
 } from '@nandorojo/heroicons/24/solid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { RequestResultsResponse } from '@server/interfaces/api/requestInterfaces';
-import { Link, useLocalSearchParams, usePathname } from 'expo-router';
+import {
+  Link,
+  useLocalSearchParams,
+  useNavigation,
+  useRoutePath,
+} from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import {
@@ -34,6 +39,7 @@ import {
   TVFocusGuideView,
   View,
 } from 'react-native';
+import { mutate } from 'swr';
 import useSWRInfinite from 'swr/infinite';
 
 const messages = getSeerrMessages('components.RequestList');
@@ -61,7 +67,8 @@ const RequestList = () => {
   const intl = useIntl();
   const topBarHeight = useTopBarHeight();
   const topBarScrollProps = useTopBarScrollProps();
-  const pathname = usePathname();
+  const pathname = useRoutePath();
+  const navigation = useNavigation();
   const searchParams = useLocalSearchParams();
   const { currentSettings } = useSettings();
   const { user } = useUser({
@@ -125,6 +132,20 @@ const RequestList = () => {
     {
       revalidateFirstPage: false,
     }
+  );
+
+  useEffect(
+    () =>
+      navigation.addListener('focus', () => {
+        revalidate();
+        // the items load their own request
+        mutate(
+          (key) =>
+            typeof key === 'string' &&
+            key.startsWith(`${serverUrl}/api/v1/request/`)
+        );
+      }),
+    [navigation, revalidate, serverUrl]
   );
 
   // Restore last set filter values on component mount

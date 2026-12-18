@@ -23,7 +23,13 @@ import {
   Users as UsersFilled,
 } from '@nandorojo/heroicons/24/solid';
 import { BlurView } from 'expo-blur';
-import { router, usePathname } from 'expo-router';
+import {
+  type NavigationState,
+  router,
+  type UnknownInputParams,
+  useNavigationContainerRef,
+  usePathname,
+} from 'expo-router';
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 import { type MessageDescriptor, useIntl } from 'react-intl';
 import {
@@ -126,15 +132,19 @@ const navigationItems: NavigationItem[] = [
   },
 ];
 
-const navigate = (pathname: string, path: string) => {
-  if (pathname !== path) {
-    if (router.canDismiss()) {
-      router.dismissTo(path);
-    } else {
-      router.push(path);
-    }
-  }
-};
+// tabs are the routes of app/(tabs): '/' and '/tab/...'
+const TAB_PREFIX = '/tab';
+const getTabPath = (path: string) =>
+  path === '/' ? path : `${TAB_PREFIX}${path}`;
+const isTabPath = (pathname: string) =>
+  pathname === '/' || pathname.startsWith(`${TAB_PREFIX}/`);
+
+const getTabParams = (rootState: NavigationState, tabPath: string) =>
+  rootState.routes[0].state?.routes
+    .findLast((route) => route.name === '(tabs)')
+    ?.state?.routes.find((route) => `/${route.name}` === tabPath)?.params as
+    | UnknownInputParams
+    | undefined;
 
 type BottomNavigationProps = {
   blurTarget?: RefObject<ViewInstance | null>;
@@ -143,7 +153,11 @@ type BottomNavigationProps = {
 export default function BottomNavigation({
   blurTarget,
 }: BottomNavigationProps) {
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  const pathname = isTabPath(currentPathname)
+    ? currentPathname.replace(TAB_PREFIX, '')
+    : currentPathname;
+  const navigationRef = useNavigationContainerRef();
   const insets = useSafeAreaInsets();
   const bottomInset = getBottomNavigationInset(insets.bottom);
   const { hasPermission } = useUser();
@@ -163,6 +177,23 @@ export default function BottomNavigation({
         type: item.permissionType ?? 'and',
       })
   );
+
+  const navigate = (path: string) => {
+    const tabPath = getTabPath(path);
+    if (currentPathname === tabPath) {
+      return;
+    }
+    // keep the params of the tab, its filters are in there
+    const href = {
+      pathname: tabPath,
+      params: getTabParams(navigationRef.getRootState(), tabPath),
+    };
+    if (isTabPath(currentPathname)) {
+      router.navigate(href);
+    } else {
+      router.dismissTo(href);
+    }
+  };
 
   return (
     <TVFocusGuideView autoFocus>
@@ -188,7 +219,7 @@ export default function BottomNavigation({
             return (
               <Pressable
                 key={item.path}
-                onPress={() => navigate(pathname, item.path)}
+                onPress={() => navigate(item.path)}
                 className="flex-1 items-center justify-center"
                 onFocus={() => setIsFocused(item.path)}
                 onBlur={() => setIsFocused(null)}
@@ -240,7 +271,7 @@ export default function BottomNavigation({
         blurTarget={blurTarget}
         onNavigate={(path) => {
           setIsOpen(false);
-          navigate(pathname, path);
+          navigate(path);
         }}
         onClose={() => setIsOpen(false)}
       />
