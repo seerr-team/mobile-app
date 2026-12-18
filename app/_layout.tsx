@@ -14,6 +14,7 @@ import { type User, useUser } from '@app/hooks/useUser';
 import store from '@app/store';
 import { setServerUrl } from '@app/store/appSettingsSlice';
 import { setSettings } from '@app/store/serverSettingsSlice';
+import { HAS_NATIVE_TABS } from '@app/utils/hasNativeTabs';
 import '@app/utils/interceptCsrfToken';
 import { loadDisplayNamesLocaleData } from '@app/utils/polyfillIntl';
 import { getServerSettings } from '@app/utils/serverSettings';
@@ -260,7 +261,9 @@ function RootLayout() {
           </View>
         </TVFocusGuideView>
       )}
-      {user && <BottomNavigation blurTarget={blurTargetRef} />}
+      {user && !HAS_NATIVE_TABS && (
+        <BottomNavigation blurTarget={blurTargetRef} />
+      )}
     </View>
   );
 

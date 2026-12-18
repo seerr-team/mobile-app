@@ -1,7 +1,9 @@
 import Modal from '@app/components/Common/NativeModal';
 import ThemedText from '@app/components/Common/ThemedText';
+import NativeTabs from '@app/components/Layout/NativeTabs';
 import { Permission, useUser } from '@app/hooks/useUser';
 import getSeerrMessages from '@app/utils/getSeerrMessages';
+import { HAS_NATIVE_TABS } from '@app/utils/hasNativeTabs';
 import {
   Clock,
   EllipsisHorizontal,
@@ -30,6 +32,7 @@ import {
   useNavigationContainerRef,
   usePathname,
 } from 'expo-router';
+import { NativeTabTrigger, type SFSymbolIcon } from 'expo-router/native-tabs';
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 import { type MessageDescriptor, useIntl } from 'react-intl';
 import {
@@ -47,13 +50,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const messages = getSeerrMessages('components.Layout.Sidebar');
 
-export const BOTTOM_NAVIGATION_HEIGHT = 56;
+export const BOTTOM_NAVIGATION_HEIGHT = HAS_NATIVE_TABS ? 0 : 56;
 const IOS_BOTTOM_INSET_OVERLAP = 30;
 
-export const getBottomNavigationInset = (bottomInset: number) =>
-  Platform.OS === 'ios'
+export const getBottomNavigationInset = (bottomInset: number) => {
+  if (HAS_NATIVE_TABS) {
+    return 0;
+  }
+  return Platform.OS === 'ios'
     ? Math.max(bottomInset - IOS_BOTTOM_INSET_OVERLAP, 0)
     : bottomInset;
+};
 
 const tintColor = '#6366f1';
 const inactiveColor = '#9ca3af';
@@ -71,6 +78,7 @@ interface NavigationItem {
   message: MessageDescriptor;
   icon: IconComponent;
   activeIcon: IconComponent;
+  symbol: SFSymbolIcon['sf'];
   requiredPermission?: Permission | Permission[];
   permissionType?: 'and' | 'or';
 }
@@ -81,30 +89,35 @@ const navigationItems: NavigationItem[] = [
     message: messages.dashboard,
     icon: Sparkles,
     activeIcon: SparklesFilled,
+    symbol: { default: 'sparkles', selected: 'sparkles' },
   },
   {
     path: '/discover/movies',
     message: messages.browsemovies,
     icon: Film,
     activeIcon: FilmFilled,
+    symbol: { default: 'film', selected: 'film.fill' },
   },
   {
     path: '/discover/tv',
     message: messages.browsetv,
     icon: Tv,
     activeIcon: TvFilled,
+    symbol: { default: 'tv', selected: 'tv.fill' },
   },
   {
     path: '/requests',
     message: messages.requests,
     icon: Clock,
     activeIcon: ClockFilled,
+    symbol: { default: 'clock', selected: 'clock.fill' },
   },
   {
     path: '/blocklist',
     message: messages.blocklist,
     icon: EyeSlash,
     activeIcon: EyeSlashFilled,
+    symbol: { default: 'eye.slash', selected: 'eye.slash.fill' },
     requiredPermission: [
       Permission.MANAGE_BLOCKLIST,
       Permission.VIEW_BLOCKLIST,
@@ -116,6 +129,10 @@ const navigationItems: NavigationItem[] = [
     message: messages.issues,
     icon: ExclamationTriangle,
     activeIcon: ExclamationTriangleFilled,
+    symbol: {
+      default: 'exclamationmark.triangle',
+      selected: 'exclamationmark.triangle.fill',
+    },
     requiredPermission: [
       Permission.MANAGE_ISSUES,
       Permission.CREATE_ISSUES,
@@ -128,6 +145,7 @@ const navigationItems: NavigationItem[] = [
     message: messages.users,
     icon: Users,
     activeIcon: UsersFilled,
+    symbol: { default: 'person.2', selected: 'person.2.fill' },
     requiredPermission: Permission.MANAGE_USERS,
   },
 ];
@@ -136,8 +154,15 @@ const navigationItems: NavigationItem[] = [
 const TAB_PREFIX = '/tab';
 const getTabPath = (path: string) =>
   path === '/' ? path : `${TAB_PREFIX}${path}`;
+const getTabRouteName = (path: string) =>
+  path === '/' ? 'index' : getTabPath(path).slice(1);
 const isTabPath = (pathname: string) =>
   pathname === '/' || pathname.startsWith(`${TAB_PREFIX}/`);
+
+const nativeTabProps = {
+  contentStyle: { backgroundColor: '#111827' },
+  disableAutomaticContentInsets: true,
+};
 
 const getTabParams = (rootState: NavigationState, tabPath: string) =>
   rootState.routes[0].state?.routes
@@ -153,6 +178,7 @@ type BottomNavigationProps = {
 export default function BottomNavigation({
   blurTarget,
 }: BottomNavigationProps) {
+  const intl = useIntl();
   const currentPathname = usePathname();
   const pathname = isTabPath(currentPathname)
     ? currentPathname.replace(TAB_PREFIX, '')
@@ -179,6 +205,14 @@ export default function BottomNavigation({
   );
 
   const navigate = (path: string) => {
+    // only in the menu, no native tab
+    if (
+      HAS_NATIVE_TABS &&
+      filteredItems.slice(4).some((item) => item.path === path)
+    ) {
+      router.push(path);
+      return;
+    }
     const tabPath = getTabPath(path);
     if (currentPathname === tabPath) {
       return;
@@ -194,6 +228,57 @@ export default function BottomNavigation({
       router.dismissTo(href);
     }
   };
+
+  const navigationMenu = (
+    <NavigationMenu
+      show={isOpen}
+      items={filteredItems}
+      pathname={pathname}
+      bottom={BOTTOM_NAVIGATION_HEIGHT + bottomInset}
+      blurTarget={blurTarget}
+      onNavigate={(path) => {
+        setIsOpen(false);
+        navigate(path);
+      }}
+      onClose={() => setIsOpen(false)}
+    />
+  );
+
+  if (HAS_NATIVE_TABS) {
+    return (
+      <>
+        <NativeTabs tintColor={tintColor}>
+          {filteredItems
+            .slice(0, filteredItems.length === 5 ? 5 : 4)
+            .map((item) => (
+              <NativeTabTrigger
+                key={item.path}
+                name={getTabRouteName(item.path)}
+                {...nativeTabProps}
+              >
+                <NativeTabTrigger.Icon sf={item.symbol} />
+                <NativeTabTrigger.Label>
+                  {intl.formatMessage(item.message)}
+                </NativeTabTrigger.Label>
+              </NativeTabTrigger>
+            ))}
+          {filteredItems.length > 4 && filteredItems.length !== 5 && (
+            // needs a route, but a disabled tab is never selected
+            <NativeTabTrigger
+              name={getTabRouteName(filteredItems[4].path)}
+              {...nativeTabProps}
+              disabled
+              listeners={{ tabPress: () => setIsOpen(!isOpen) }}
+            >
+              <NativeTabTrigger.Icon sf="ellipsis" />
+              <NativeTabTrigger.Label hidden />
+            </NativeTabTrigger>
+          )}
+        </NativeTabs>
+        {navigationMenu}
+      </>
+    );
+  }
 
   return (
     <TVFocusGuideView autoFocus>
@@ -263,18 +348,7 @@ export default function BottomNavigation({
           </Pressable>
         )}
       </View>
-      <NavigationMenu
-        show={isOpen}
-        items={filteredItems}
-        pathname={pathname}
-        bottom={BOTTOM_NAVIGATION_HEIGHT + bottomInset}
-        blurTarget={blurTarget}
-        onNavigate={(path) => {
-          setIsOpen(false);
-          navigate(path);
-        }}
-        onClose={() => setIsOpen(false)}
-      />
+      {navigationMenu}
     </TVFocusGuideView>
   );
 }
@@ -381,6 +455,9 @@ const NavigationMenuPanel = ({
           <ScrollView
             className="grow-0 bg-gray-900/90"
             contentContainerClassName="px-4 py-4"
+            contentContainerStyle={
+              HAS_NATIVE_TABS && { paddingBottom: Math.max(insets.bottom, 14) }
+            }
           >
             <TVFocusGuideView autoFocus style={{ gap: 7 }}>
               {items.map((item, index) => (

@@ -1,6 +1,12 @@
+import BottomNavigation from '@app/components/Layout/BottomNavigation';
+import { HAS_NATIVE_TABS } from '@app/utils/hasNativeTabs';
 import Tabs from 'expo-router/js-tabs';
 
 export default function TabsLayout() {
+  if (HAS_NATIVE_TABS) {
+    return <BottomNavigation />;
+  }
+
   return (
     <Tabs
       tabBar={() => null}
