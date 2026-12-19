@@ -6,8 +6,10 @@ on:
   workflow_dispatch:
   push:
     # v1.2.3 is a release, v1.2.3-beta.1 (any version with a hyphen) is a pre-release for testers
+    # preview-1 (any tag starting with preview) only builds the APK and sends the IPA to TestFlight
     tags:
       - 'v*'
+      - 'preview*'
 
 permissions:
   contents: read
@@ -53,6 +55,7 @@ jobs:
 
   build-android-aab:
     runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.ref, 'refs/tags/preview') }}
     steps:
       - name: 🏗 Setup repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -166,7 +169,7 @@ jobs:
   submit-android:
     needs: build-android-aab
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - name: 🏗 Setup repo
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -234,7 +237,7 @@ jobs:
       - build-ios-phone
       # - build-ios-tv
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
     steps:
@@ -251,7 +254,7 @@ jobs:
           merge-multiple: true
 
       - name: 🙈 Ignore the other pre-release tags
-        run: git tag -l 'v*-*' | grep -vxF "${GITHUB_REF_NAME}" | xargs -r git tag -d
+        run: git tag -l 'v*-*' 'preview*' | grep -vxF "${GITHUB_REF_NAME}" | xargs -r git tag -d
 
       - name: 🛠 Generate a changelog
         id: changelog
